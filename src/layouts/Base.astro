@@ -1,0 +1,53 @@
+---
+import Header from '../components/Header.astro';
+import '../styles/global.css';
+import "../styles/orbit.css";
+import "../styles/retro.css";
+import '../styles/mobile.css';
+import Sky from '../components/Sky.astro';
+interface Props { title?: string; description?: string; }
+const {
+  title = 'moonunfound — Roamy’s digital universe',
+  description = 'A small universe about programming, creativity, and Roamy’s journey as a systems engineering student.'
+} = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#080c16" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    {Astro.url.pathname==='/' && <script is:inline>
+      try {
+        if ((!location.hash || location.hash === '#home') && !matchMedia('(prefers-reduced-motion: reduce)').matches &&
+            localStorage.getItem('sky-paused') !== 'true' && !localStorage.getItem('moonunfound-origin')) {
+          document.documentElement.classList.add('prelude');
+          setTimeout(() => document.documentElement.classList.remove('prelude'), 4000);
+        }
+      } catch {}
+    </script>}
+    <title>{title}</title>
+  </head>
+  <body>
+    <Sky />
+    <a href="#main" class="skip-link">Skip to content</a>
+    <Header />
+    <main id="main"><slot /></main>
+    <footer class="footer">
+      <div class="container footer-inner">
+        <span>Mexico <time data-zone="America/Monterrey"></time>　 ·　 Tokyo <time data-zone="Asia/Tokyo"></time></span>
+        <span>Two moons. Infinite worlds.</span>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<script>
+  const clocks = Array.from(document.querySelectorAll<HTMLElement>('[data-zone]')).map(el=>({
+    el, format:new Intl.DateTimeFormat('en-GB',{timeZone:el.dataset.zone,hour:'2-digit',minute:'2-digit'})
+  }));
+  function update(){for(const {el,format} of clocks) el.textContent=format.format(new Date())}
+  update();setInterval(update,10000);
+</script>

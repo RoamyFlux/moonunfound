@@ -1,0 +1,25 @@
+---
+// One bit per pixel, one row per number. Leave a pixel between letters.
+const glyphs = [
+ [8,252,254,199,195,195,254,252,206,199,195],
+ [7,0,0,0,62,127,99,99,99,127,62],
+ [7,0,0,0,62,127,3,63,99,127,59],
+ [10,0,0,0,950,1023,819,819,819,819,819],
+ [7,0,0,0,99,99,99,99,127,63,3,99,127,62]
+];
+let x=0,path='';
+for(const [width,...rows] of glyphs){
+ rows.forEach((row,y)=>{
+  for(let bit=0;bit<width;bit++)
+   if(row & (1<<(width-bit-1)))path+='M'+(x+bit)+' '+y+'h1v1h-1Z';
+ });
+ x+=width+1;
+}
+---
+<svg class="nameplate" viewBox="0 -3 48 16" aria-label="Roamy." role="img" shape-rendering="crispEdges">
+ <path d="M28 4V1h-1v-1h-1v-1h1v1h1v1h1v3M33 4V0h1v-1h1v1h-1v4" fill="#ede3ff"/>
+ <path d="M24 -2h3v3h-3z" fill="var(--cyan)"/>
+ <path d="M34 -3h3v3h-3zM44 7h3v3h-3z" fill="var(--yellow)"/>
+ <path d={path} transform="translate(.45 .65)" fill="#345667"/>
+ <path d={path} fill="currentColor"/>
+</svg>

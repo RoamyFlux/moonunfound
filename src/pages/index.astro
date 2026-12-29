@@ -1,0 +1,385 @@
+---
+import mark from '../../public/brand/essential-on-dark.svg?raw';
+import Journey from '../components/Journey.astro';
+import Relay from '../components/Relay.astro';
+import Pixel from '../components/Pixel.astro';
+import Roamy from '../components/Roamy.astro';
+import Landings from '../components/Landings.astro';
+import '../styles/landings.css';
+import Base from '../layouts/Base.astro';
+import '../styles/polish.css';
+
+const worlds = [
+  { id: 'home', name: 'Home', x: 50, y: 9, description: 'Back to the intro' },
+  { id: 'about', name: 'About', x: 16, y: 29, description: 'Meet Roamy' },
+  { id: 'projects', name: 'Projects', x: 84, y: 29, description: 'Project workshop' },
+  { id: 'archive', name: 'Archive', x: 84, y: 72, description: 'Sketch in starlight' },
+  { id: 'journal', name: 'Journal', x: 50, y: 91, description: 'Read my notes' },
+  { id: 'now', name: 'Horizon', x: 16, y: 72, description: 'Where I hope to go' },
+];
+const projects = [
+  { name: 'CEMSA', category: 'Web development', about: 'A digital identity for an electrical construction company.', stack: 'Astro · TypeScript · Three.js' },
+  { name: 'GreenHub', category: 'Collaboration', about: 'Exploring HTML, CSS, and Git with Zird.', stack: 'HTML · CSS · Git' },
+  { name: 'MoonRoom', category: 'Creative application', about: 'An interactive room overlooking the Japanese countryside at night.', stack: 'Godot · GDScript' },
+  { name: 'Roamy Altos', category: 'Game development', about: 'A game world I’m building one street at a time.', stack: 'Godot · Design' },
+];
+---
+<Base>
+  <Journey />
+  <dialog id="origin" aria-label="The birth of moonunfound">
+    <canvas aria-hidden="true"></canvas>
+    <div class="origin-sign"><Fragment set:html={mark} /><div class="origin-name">moonunfound<span>.</span></div></div>
+    <button type="button" autofocus>Skip intro ↗</button>
+  </dialog>
+  <div class="world container" data-world>
+    <div class="world-copy" id="world-content">
+      <section class="scene-panel" id="home" data-scene="home" tabindex="-1" aria-labelledby="title-home">
+        <p class="eyebrow"><span class="light-dot"></span> Systems engineering student · Mexico</p>
+        <div class="greeting"><h1 id="title-home" class="intro-title">Hi, I’m <Roamy /></h1><Pixel /><canvas class="handwritten-sky" width="360" height="210" aria-hidden="true" hidden></canvas></div>
+        <p class="intro-copy">I make websites, draw in Krita, and build little worlds in Godot.</p>
+        <button type="button" class="coffee-line">
+          <svg width="25" height="25" viewBox="0 0 24 24" aria-hidden="true" shape-rendering="crispEdges">
+            <path class="steam" d="M7 8V5h2V2h1v4H8v2zm5 0V6h2V3h1v4h-2v1z" fill="#c4d6db" />
+            <path fill="#ca9168" d="M3 10h14v1h5v6h-5v2h-2v1H6v-1H4v-2H3zm14 3v2h3v-2z" fill-rule="evenodd"/>
+            <path fill="#f6d297" d="M3 10h12v8H5v-1H3zM2 21h17v1H2z"/>
+            <path d="M9 12h2v1h-1v2h2v1H9v-1H8v-2h1z" fill="#384458"/>
+          </svg>
+          I really, really love coffee.
+        </button>
+        <div class="actions">
+          <a href="#about" data-scene-link="about" class="beam-link">Meet me <span aria-hidden="true">→</span></a>
+          <a href="#projects" data-scene-link="projects" class="text-link">View projects</a>
+        </div>
+      </section>
+
+      <section class="scene-panel" id="about" data-scene="about" tabindex="-1" aria-labelledby="title-about">
+        <p class="eyebrow"><span class="light-dot"></span> About</p>
+        <h2 id="title-about" class="scene-title">Behind<br /><em>moonunfound.</em></h2>
+        <p class="intro-copy">I’m Roamy, a systems engineering student in Mexico. This is where I bring my code, sketches, and little game worlds together.</p>
+        <p class="subcopy">I can lose an evening tweaking Linux or sketching my OC in Krita. Away from the desk, I skate.</p>
+        <div class="study">
+          <p>After graduation, I’d like to specialize in cybersecurity and telecommunications.</p>
+          <div class="study-links">
+            <button data-shape="3" aria-pressed="false" aria-controls="room-note">
+              <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 2 3 5v4q0 6 7 9 7-3 7-9V5Z M7 10l2 2 4-5"/></svg>
+              Cybersecurity
+            </button>
+            <button data-shape="4" aria-pressed="false" aria-controls="room-note">
+              <svg aria-hidden="true" viewBox="0 0 20 20"><circle cx="10" cy="8" r="1"/><path d="M7 18l3-9 3 9M6 4q-4 4 0 8M14 4q4 4 0 8M4 2q-6 6 0 12M16 2q6 6 0 12"/></svg>
+              Telecom
+            </button>
+          </div>
+        </div>
+        <a href="#projects" data-scene-link="projects" class="beam-link">Explore what I build <span aria-hidden="true">↗</span></a>
+      </section>
+
+      <section class="scene-panel projects-panel" id="projects" data-scene="projects" tabindex="-1" aria-labelledby="title-projects">
+        <p class="eyebrow"><span class="light-dot"></span> Projects</p>
+        <h2 id="title-projects" class="scene-title">Ideas in <em>orbit.</em></h2>
+        <p class="subcopy">Pick a project, then turn its model around.</p>
+        <div class="project-constellation">
+          {projects.map((project,i) => (
+            <article class="project-entry">
+              <svg class="project-glyph" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+                {i===0 && <path fill="#ffcf7f" d="M8 0h5L9 6h5L5 16l2-7H2z"/>}
+                {i===1 && <path fill="#8dd8ad" d="M1 3h5v1h2v4H4V7H2V6H1zM9 5V3h2V2h4v4h-1v1h-2v1H9zm-2 3h2v5h4v2H3v-2h4z"/>}
+                {i===2 && <><path fill="#b6aeed" d="M7 1h3v2H7v2H5v5h2v2h5v-2h2V8h1v4h-2v2H5v-1H3v-2H2V5h1V3h2V2h2z"/><path fill="#ffda89" d="M11 2h1v2h2v1h-2v2h-1V5H9V4h2z"/></>}
+                {i===3 && <><path fill="#ea8f90" d="M1 5h4V2h4v6h2V4h4v11H1z"/><path fill="#ffe399" d="M3 8h1v2H3zm3-4h1v2H6zm6 3h1v2h-1zM6 9h1v2H6z"/></>}
+              </svg>
+              <div>
+                <div class="project-heading"><h3><button class="pick-project">{project.name}</button></h3><span>{project.category}</span></div>
+                <p>{project.about}</p>
+                <span class="stack-label">{project.stack}</span>
+              </div>
+            </article>
+          ))}
+        </div>
+        <a href="https://github.com/RoamyFlux" target="_blank" rel="noopener noreferrer" class="text-link">My GitHub profile ↗</a>
+      </section>
+
+      <section class="scene-panel" id="archive" data-scene="archive" tabindex="-1" aria-labelledby="title-archive">
+        <p class="eyebrow"><span class="light-dot"></span> Visual archive</p>
+        <h2 id="title-archive" class="scene-title">Draw a<br /><em>constellation.</em></h2>
+        <p class="intro-copy">Draw something you’d like to see in the night sky.</p>
+        <p class="subcopy">Look for it above my name and outside my studio window. It stays in this tab until you reload. Save a PNG to keep it.</p>
+        <a href="#journal" data-scene-link="journal" class="beam-link">Continue to the journal <span aria-hidden="true">↗</span></a>
+      </section>
+
+      <section class="scene-panel" id="journal" data-scene="journal" tabindex="-1" aria-labelledby="title-journal">
+        <p class="eyebrow"><span class="light-dot"></span> Journal</p>
+        <h2 id="title-journal" class="scene-title">Notes among<br /><em>the stars.</em></h2>
+        <p class="intro-copy">A notebook for the things I’m learning.</p>
+        <p class="subcopy">I keep the mistakes in here, too. They’re usually the part I need to look up later.</p>
+        <a class="journal-entry" href="/journal/a-new-beginning/">
+          <span><small>Introduction</small><strong>A new beginning</strong></span><span aria-hidden="true">↗</span>
+        </a>
+      </section>
+
+      <section class="scene-panel" id="now" data-scene="now" tabindex="-1" aria-labelledby="title-now">
+        <p class="eyebrow"><span class="light-dot"></span> Horizon</p>
+        <h2 id="title-now" class="scene-title">One day,<br /><em>Japan.</em></h2>
+        <p class="intro-copy">I picture a home by the rice fields, a train into the city, and an evening skate after work.</p>
+        <p class="subcopy">That’s the life I’m working toward. Right now, I’m learning to build sites from scratch and collaborate with friends on GitHub.</p>
+        <div class="horizon-line"><span></span><span></span><span></span><i></i></div>
+        <a href="#home" data-scene-link="home" class="beam-link">Return to the beginning <span aria-hidden="true">✦</span></a>
+      </section>
+    </div>
+
+    <aside class="observatory" aria-label="Exploration map">
+      <div class="map-heading">
+        <p>Explore my universe</p>
+        <span class="map-helper">Choose a planet</span>
+      </div>
+      <Landings />
+      <nav class="celestial-map" aria-label="Explore sections">
+        <svg id="trail" aria-hidden="true"><path/></svg>
+        <button id="moon-seven" type="button" hidden aria-label="Explore a faint moon"></button>
+        <div class="map-guides" aria-hidden="true">
+          <svg class="dial" viewBox="0 0 100 100">
+            {Array.from({length:72},(_,i)=> <path d={i%3===0?'M50 3v1.5':'M50 3v.6'} transform={`rotate(${5*i} 50 50)`} />)}
+          </svg>
+          <div class="guide guide-outer"></div><div class="guide guide-inner"></div>
+          <div class="guide guide-orbit"></div><div class="guide guide-orbit-two"></div>
+          <div class="map-axis axis-x"></div><div class="map-axis axis-y"></div>
+          <div class="map-beam"></div>
+          <span class="guide-star guide-star-one">✦</span>
+          <span class="guide-star guide-star-two">✧</span>
+          <span class="guide-star guide-star-three">·</span>
+          <div class="orbital-particle"></div>
+          <div class="saucer-track">
+            <svg viewBox="0 0 25 16" shape-rendering="crispEdges">
+              <path fill="#102032" d="M8 3h9v2h2v3h4v2h2v3h-4v2H4v-2H0v-3h2V8h4V5h2Z"/>
+              <path fill="#81c9c8" d="M8 5h9v2h1v2H7V7h1Z"/>
+              <path fill="#ddf8ef" d="M10 4h5v1h-4v2H9V5h1Z"/>
+              <path fill="#c3ced1" d="M3 9h19v1h2v2H1v-2h2Z"/>
+              <path fill="#57718a" d="M4 12h17v1h-3v1H7v-1H4Z"/>
+              <path fill="#ffc57c" d="M5 10h3v2H5zm6 0h3v2h-3zm6 0h3v2h-3z"/>
+            </svg>
+          </div>
+        </div>
+        <button class="core" type="button" aria-label="Discover the moonunfound symbol" title="Discover the symbol">
+          <div class="core-halo"></div>
+          <div class="eclipse"></div>
+          <div class="eclipse-light"></div>
+          <img class="core-mark" src="/brand/essential-on-dark.svg" alt="" width="270" height="270" />
+        </button>
+        {worlds.map(world => (
+          <a
+            class="orbit-node"
+            href={`#${world.id}`}
+            data-scene-link={world.id}
+            style={`--x:${world.x}%;--y:${world.y}%`}
+            data-hint={world.description}
+          >
+            <span class="orbit-dot" aria-hidden="true"><canvas class="surface"></canvas></span>
+            <span class="orbit-label">{world.name}</span>
+          </a>
+        ))}
+      </nav>
+      <dialog id="story" aria-label="The moonunfound symbol">
+        <form method="dialog"><button aria-label="Close">×</button></form>
+        <img src="/brand/signature-on-dark.svg" alt="moonunfound — Two moons. Infinite worlds." width="282" height="136"/>
+        <p>Two moons share a single star. I like to think of one as the things I know how to make, and the other as everything I still want to learn.</p>
+        <p>Cyan and yellow are my signature colors. You’ll find those two squares all over this little universe.</p>
+      </dialog>
+      <div class="map-caption">
+        <Relay />
+        <span class="planet-tip">Pick a planet</span>
+        <button id="tune" hidden type="button" aria-label="Tune lost transmissions"><i></i> FM</button>
+        <button id="expand" type="button" aria-pressed="false">Expand sky ↗</button>
+        <span class="map-current"><span class="caption-dot"></span><span id="current-world">Home</span></span>
+        <span class="map-coordinates"><span id="world-count">1 / 6</span></span>
+      </div>
+    </aside>
+
+    <div class="world-bottom">
+      <a href="#now" data-scene-link="now" id="previous-world" class="step-link"><span aria-hidden="true">←</span> <span>Previous</span></a>
+      <button type="button" id="return-map" hidden>✧　Star map</button>
+      <div class="world-progress" aria-hidden="true">
+        {worlds.map(world => <span data-progress={world.id}></span>)}
+      </div>
+      <a href="#about" data-scene-link="about" id="next-world" class="step-link"><span>Next</span> <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</Base>
+
+<script>
+  import { initJourney } from '../lib/journey';
+  import { initOrigin } from '../lib/origin';
+  import { signalFromOrbit } from '../lib/starlight';
+  import { initLandings } from '../lib/landings';
+  // The atlas uses ordinary anchor links. With JS, they become animated scenes.
+  // Without JS, each section remains readable and the same links still work.
+  const world = document.querySelector<HTMLElement>('[data-world]');
+  if (world) {
+    const panels = Array.from(world.querySelectorAll<HTMLElement>('[data-scene]'));
+    const nodes = Array.from(world.querySelectorAll<HTMLAnchorElement>('.orbit-node'));
+    const brand=document.querySelector<HTMLAnchorElement>('.brand')!;
+    brand.dataset.sceneLink='home';
+    const links = [brand,...world.querySelectorAll<HTMLAnchorElement>('[data-scene-link]')];
+    const progress = Array.from(world.querySelectorAll<HTMLElement>('[data-progress]'));
+    const current = document.querySelector<HTMLElement>('#current-world');
+    const tip = world.querySelector<HTMLElement>('.planet-tip')!;
+    function hint(){
+      const node=nodes.find(n=>n.matches(':hover,:focus-visible'));
+      tip.textContent=node?.dataset.hint || 'Pick a planet';
+      if(node)map?.style.setProperty('--aim',Math.atan2(parseFloat(node.style.getPropertyValue('--y'))-48.3,parseFloat(node.style.getPropertyValue('--x'))-50)+'rad')
+    }
+    for(const node of nodes){
+      for(const event of ['pointerenter','pointerleave','focus','blur'])node.addEventListener(event,()=>requestAnimationFrame(hint))
+    }
+    const counter = document.querySelector<HTMLElement>('#world-count');
+    const map = world.querySelector<HTMLElement>('.celestial-map');
+    const previous = document.querySelector<HTMLAnchorElement>('#previous-world');
+    const next = document.querySelector<HTMLAnchorElement>('#next-world');
+    const ids = panels.map(panel => panel.dataset.scene || '');
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const narrow = window.matchMedia('(max-width: 850px), (max-width: 1024px) and (max-height: 520px)');
+    type Voyage = ReturnType<typeof import('../lib/voyage').createVoyage>;
+    let voyage:Voyage;
+    let loading=false;
+    function loadSpace(){
+      if(!map||loading||narrow.matches||reduced.matches||document.body.classList.contains('paused'))return;
+      loading=true;
+      import('../lib/voyage').then(module=>{voyage=module.createVoyage(nodes,map!)}).catch(()=>console.warn('Using the lightweight star map.'));
+    }
+    narrow.addEventListener('change',loadSpace);
+    reduced.addEventListener('change',loadSpace);
+    document.querySelector('#motion')?.addEventListener('click',()=>queueMicrotask(loadSpace));
+    requestAnimationFrame(loadSpace);
+    let active = '';
+    let bearing = -90;
+    world.classList.add('is-enhanced');
+
+    const land = initLandings();
+    const back = document.querySelector<HTMLButtonElement>('#return-map')!;
+    const expand = document.querySelector<HTMLButtonElement>('#expand')!;
+    const copy = document.querySelector<HTMLElement>('.world-copy')!;
+    const journey=initJourney(nodes,()=>setExpanded(true),id=>choose(id,{history:true,focus:true}));
+    function setExpanded(on:boolean){
+      document.body.classList.toggle('immersive',on);
+      land(on?'home':active);
+      expand.hidden=!on && active!=='home';
+      copy.hidden=on;
+      expand.textContent=on?'← Back to reading':'Expand sky ↗';
+      expand.setAttribute('aria-pressed',String(on));
+      if(narrow.matches) window.scrollTo({top:0,behavior:'instant'});
+    }
+    back.onclick=()=>{
+      voyage?.stop();
+      setExpanded(true);
+      const index=ids.indexOf(active);
+      nodes[index]?.focus({preventScroll:true});
+      voyage?.fly(index,true,()=>{});
+    };
+    expand.onclick=()=>{
+      voyage?.stop();
+      if(copy.hidden && active!=='home') choose(active,{focus:true});
+      else setExpanded(!copy.hidden);
+    };
+    function choose(id: string, options: { history?: boolean; focus?: boolean } = {}) {
+      if (!ids.includes(id)) id = 'home';
+      journey.cancelCut();
+      voyage?.stop();
+      const wasExpanded=copy.hidden;
+      if(active && (id!==active || wasExpanded) && options.focus){
+        const commit=()=>arrive(id,options);
+        if(voyage?.fly(ids.indexOf(id),false,commit))return;
+        if(journey.cut(commit))return;
+      }
+      arrive(id,options);
+    }
+    function arrive(id:string, options:{history?:boolean;focus?:boolean}){
+      const wasExpanded=copy.hidden;
+      if(id===active && !wasExpanded)return;
+      const signal=id==='about'&&(active==='home'||wasExpanded)?signalFromOrbit():null;
+      if(wasExpanded) setExpanded(false);
+      active = id;
+      const index = ids.indexOf(id);
+      panels.forEach(panel => {
+        const isActive = panel.dataset.scene === id;
+        panel.hidden = !isActive;
+        panel.classList.toggle('is-current', isActive);
+      });
+      nodes.forEach(node => {
+        const isActive = node.dataset.sceneLink === id;
+        node.classList.toggle('is-active', isActive);
+        if (isActive) node.setAttribute('aria-current', 'location');
+        else node.removeAttribute('aria-current');
+      });
+      progress.forEach(dot => dot.classList.toggle('is-current', dot.dataset.progress === id));
+      if (current) current.textContent = nodes[index]?.querySelector('.orbit-label')?.textContent || '';
+      if (counter) counter.textContent = `${index + 1} / ${ids.length}`;
+      const previousId = ids[(index + ids.length - 1) % ids.length];
+      const nextId = ids[(index + 1) % ids.length];
+      if (previous) { previous.href = '#' + previousId; previous.dataset.sceneLink = previousId; }
+      if (next) { next.href = '#' + nextId; next.dataset.sceneLink = nextId; }
+      document.body.dataset.atmosphere = id;
+      land(id);
+      journey.visit(id);
+      if(signal)requestAnimationFrame(signal);
+      expand.hidden=id!=='home';
+      back.hidden=id==='home';
+      // Rotate the selected ray toward the real coordinates of the destination.
+      const node = nodes[index];
+      if (node && map) {
+        const x = Number.parseFloat(node.style.getPropertyValue('--x')) - 50;
+        const y = Number.parseFloat(node.style.getPropertyValue('--y')) - 50;
+        const angle = Math.atan2(y, x) * 180 / Math.PI;
+        const difference = ((angle - bearing + 540) % 360 + 360) % 360 - 180;
+        bearing += difference;
+        map.style.setProperty('--bearing', bearing + 'deg');
+        map.style.setProperty('--beam-length', Math.hypot(x, y) + '%');
+      }
+      if (options.history && location.hash !== '#' + id) history.pushState({ scene: id }, '', '#' + id);
+
+      if (options.focus) {
+        const panel = panels[index];
+        panel?.focus({ preventScroll: true });
+        if (narrow.matches) {
+          window.scrollTo({top:0,behavior:'instant'});
+        } else if (window.scrollY > 0) {
+          window.scrollTo({ top: 0, behavior: (reduced.matches || document.body.classList.contains('paused')) ? 'instant' : 'smooth' });
+        }
+      }
+    }
+    links.forEach(link => link.addEventListener('click', event => {
+      if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || event.button !== 0) return;
+      const id = link.dataset.sceneLink || '';
+      if (!ids.includes(id)) return;
+      event.preventDefault();
+      choose(id, { history: true, focus: true });
+    }));
+    function readHash() {
+      const id = location.hash.slice(1);
+      if (ids.includes(id)) choose(id);
+      else if (!id) choose('home');
+    }
+    window.addEventListener('popstate', readHash);
+    window.addEventListener('hashchange', readHash);
+    const story = document.querySelector<HTMLDialogElement>('#story')!;
+    world.querySelector<HTMLButtonElement>('.core')!.onclick=()=>story.showModal();
+    story.onclick=e=>{if(e.target===story) story.close()};
+    document.addEventListener('keydown',e=>{
+      if(document.querySelector("dialog[open]") || e.defaultPrevented || document.querySelector(".sky-settings[open]") || story.open || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      if(e.key==='Escape'){
+        if(journey.cancelCut())return;
+        if(document.body.classList.contains('in-flight')){voyage?.stop();return}
+        if(copy.hidden){expand.click();if(active==='home')expand.focus()}
+        else if(active!=='home')back.click();
+        return;
+      }
+      if(e.target instanceof HTMLInputElement)return;
+      if(e.key==='ArrowLeft') previous?.click();
+      if(e.key==='ArrowRight') next?.click();
+    });
+    document.querySelector('#motion')?.addEventListener('click',()=>document.querySelector('.approach')?.remove());
+    // A direct link should open on the interactive scene, above the text on phones.
+    if(narrow.matches && ids.includes(location.hash.slice(1))){
+      window.addEventListener('load',()=>requestAnimationFrame(()=>window.scrollTo({top:0,behavior:'instant'})),{once:true});
+    }
+    const initial = location.hash.slice(1);
+    choose(ids.includes(initial) ? initial : 'home');
+    initOrigin(nodes);
+  }
+</script>

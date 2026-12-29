@@ -1,0 +1,96 @@
+/* The discs meet at the navigation commit, 72% into a 3D approach. */
+#alignment,#rush{display:none;position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#alignment{z-index:60;background:#030610;align-items:center;justify-content:center;--lag:0s}
+body.cutting #alignment,body.in-flight:not(.departing-planet) #alignment{
+ display:flex;opacity:0;animation:umbra 1.04s var(--lag) both
+}
+body.in-flight #alignment{--lag:.57s}
+#alignment i{position:absolute;width:min(32vmin,250px);aspect-ratio:1;border-radius:50%;background:#0b162b;
+ box-shadow:0 0 0 2px #ffdc86,0 0 38px #ffb65477;animation:join-moons 1.04s var(--lag) both;--side:1}
+#alignment i+i{background:#030610;box-shadow:0 0 0 2px #88faff,0 0 28px #56edff8c;--side:-1}
+#alignment b{color:#fff9db;position:relative;font:9vmin var(--mono);text-shadow:0 0 20px cyan;animation:star-bloom 1.04s var(--lag) both}
+@keyframes umbra{0%,100%{opacity:0}39%,58%{opacity:1}}
+@keyframes join-moons{0%{transform:translateX(calc(var(--side)*125%))}42%,55%{transform:none}100%{transform:scale(6)}}
+@keyframes star-bloom{0%,31%,85%,100%{opacity:0;scale:.2}50%{opacity:1;scale:1}}
+body.cutting .world,body.cutting .site-header{pointer-events:none}
+#trail{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#trail path{stroke:#95edff55;stroke-width:1;stroke-dasharray:2 6;fill:none}
+.orbit-node.charted .orbit-dot:before{opacity:.57;border-color:#87ebff8a}
+@media(max-width:850px){.orbit-node.charted .orbit-label{position:relative}}
+.orbit-node.charted .orbit-label:after{content:"";position:absolute;right:-2px;top:45%;width:3px;height:3px;background:var(--cyan);box-shadow:0 0 6px #67eaff}
+.core .kept{position:absolute;inset:-6%;pointer-events:none}
+.kept:before{content:"✦";position:absolute;top:0;left:48%;font:11px var(--mono);color:#ffdd93;text-shadow:0 0 6px #fff9}
+#moon-seven{position:absolute;top:53%;left:76%;translate:-50% -50%;width:44px;height:44px;padding:0;background:none;border:0;cursor:pointer;pointer-events:auto}
+.immersive #moon-seven{left:59%;top:60%}
+#moon-seven:before{content:"";display:block;margin:auto;width:16px;height:16px;border-radius:50%;background:#11172dc7;box-shadow:inset 3px -2px 0 #aac8e08c,0 0 11px #c4e5ff22;transition:.5s}
+#moon-seven:is(:hover,:focus-visible,.found):before{box-shadow:inset 5px -3px 0 #ddf5ff,0 0 15px #99e5ff88;scale:1.25}
+@media(max-width:850px){#moon-seven,.immersive #moon-seven{left:71%;top:50%}.map-caption .planet-tip{display:none}}
+.switches #dream:after,.switches #replay-end:after,.switches #replay-origin:after{content:'↗';background:none;width:auto;color:var(--cyan)}
+.switches{max-height:75svh;overflow:auto}
+#tune,.coffee-line{border:0;cursor:pointer;background:none;padding:0}
+#tune{font:12px var(--mono);color:var(--cyan);display:flex;align-items:center;gap:7px;min-height:42px;padding:0 7px}
+#tune i{width:2px;height:13px;background:currentColor;box-shadow:-4px 3px currentColor,4px -2px currentColor;animation:carrier 3.3s steps(5) infinite}
+@keyframes carrier{0%,80%,100%{scale:1 .42}90%{scale:1 1}}
+#whisper{position:fixed;z-index:50;bottom:10%;left:50%;translate:-50% 0;font:13px var(--mono);color:#ffdf97;background:#080f20ec;padding:10px 16px;pointer-events:none;text-align:center}
+#whisper:empty{display:none}
+body[data-rush] #rush{display:block;z-index:0}
+#rush i{position:absolute;left:50%;top:50%;width:14vw;height:1px;rotate:var(--a);background:linear-gradient(90deg,transparent,#a9eaff);animation:rush 1s linear var(--delay) infinite}
+@keyframes rush{from{transform:translateX(4vmin) scaleX(.1);opacity:0}44%{opacity:.64}to{transform:translateX(72vmax);opacity:0}}
+body[data-rush] #pixel{animation:zoomies .8s ease-in-out infinite alternate}
+@keyframes zoomies{0%{translate:-4px 0}35%{translate:-30px -16px;rotate:-12deg}68%{translate:2px 0}100%{translate:18px -12px;rotate:12deg}}
+body[data-rush] .saucer-track,body[data-rush] .saucer-track svg{animation-duration:4s}
+body[data-rush] .steam{animation-duration:.32s}
+body[data-dream] :is(.site-header,.world-copy,.map-caption,.footer,.orbit-label,#tune,#moon-seven,#trail,.world-bottom){
+ opacity:0!important;transition:opacity 1.8s;pointer-events:none
+}
+body[data-dream] .sky{animation:lucid 36s ease-in-out infinite alternate}
+body[data-dream]:not(.render-planets) .surface{animation:lucid 26s ease-in-out infinite alternate}
+body[data-dream] #pixel{animation:none}
+@keyframes lucid{to{transform:scale(1.12) translate(2%,-3%)}}
+body[data-dream] .orbit-node,body[data-dream] .core{pointer-events:none!important}
+body[data-dream] #pixel.astronaut{pointer-events:none}
+body[data-dream] .orbit-dot:before{visibility:hidden}
+html:has(.night[open]){overflow:hidden}
+.night{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(94vw,520px);max-height:92svh;padding:clamp(24px,5vw,44px);color:#f1f1ea;border:1px solid #6399b567;background:#0a1425;font:14px/1.7 var(--mono);text-align:center}
+.night::backdrop{background:#020613db;backdrop-filter:blur(5px)}
+.night button{font:inherit;color:var(--cyan);background:transparent;border:1px solid #61839a66;cursor:pointer;min-width:42px;min-height:42px}
+.night button:hover,.night button[aria-pressed=true]{background:#133448;color:#ffda8d}
+.night form{position:absolute;right:10px;top:8px;z-index:1}
+.night form button{font-size:24px;border:0}
+.night small{letter-spacing:.14em;text-transform:uppercase;color:var(--cyan);font-size:11px}
+.night h2{font:bold clamp(21px,4vmin,32px)/1.25 var(--mono);letter-spacing:-.05em;margin:14px 0}
+.night p{color:#c5d9e9;line-height:1.75;margin:12px auto 0}
+#receiver{border:4px double #6c949d;background:linear-gradient(#142537,#070f1d);text-align:left;padding-top:44px}
+.readout,.stations{display:flex;align-items:center;justify-content:space-between}
+.readout{margin-top:20px;background:#07151a;padding:9px 14px;color:#95f7db}
+#frequency{font-size:clamp(22px,4vw,31px);text-shadow:0 0 12px #74ffd770}
+#bars{color:#ffda80}
+.wave{height:54px;background:repeating-linear-gradient(0deg,#14312f 0 1px,#07151a 1px 5px);display:flex;align-items:center;justify-content:space-around;margin-bottom:19px}
+.wave i{width:2px;height:var(--n);background:#80f6cf;opacity:var(--strength);animation:carrier 1.3s steps(6) infinite}
+#dial{accent-color:#fbd691;cursor:pointer;width:100%;height:32px;margin:0}
+.stations{font-size:13px;color:#98b1c7}
+#broadcast,#keepsake{min-height:5.5em}
+#unfound,#finale{background:radial-gradient(ellipse at 50% 10%,#283554,#0a0f20 62%);width:min(94vw,630px)}
+.luna{height:clamp(100px,23vmin,200px);display:grid;place-items:center}
+.luna i{width:clamp(64px,15vmin,135px);aspect-ratio:1;border-radius:50%;box-shadow:inset 9px -5px #d2f1ff,inset 16px -10px #849db8,0 0 42px #83dfff54;background:radial-gradient(circle at 34% 66%,#222d49 0 9%,transparent 10%),radial-gradient(circle at 48% 37%,#222d49 0 5%,transparent 6%),#19233e;animation:keepsake 6s ease-in-out infinite alternate}
+.relics{display:flex;justify-content:center;gap:18px;margin:24px auto}
+.relics button{padding:7px;border:0;animation:keepsake 3s ease-in-out infinite alternate}
+.relics button:nth-child(2){animation-delay:-2s}
+.relics button:nth-child(3){animation-delay:-4s}
+.relics svg{width:45px;stroke:currentColor;stroke-width:1.5;fill:none}
+@keyframes keepsake{to{translate:0 -6px}}
+#finale{width:100vw;max-width:100%;height:100dvh;max-height:100%;border:0}
+#finale[open]{display:flex;flex-direction:column;align-items:center;justify-content:safe center}
+.last-sky{position:relative;width:min(82vw,68vh,590px);flex:none}
+.last-sky>svg{display:block;width:100%;fill:#ffe899;filter:drop-shadow(0 0 4px #68eafe);animation:fold 4s ease-in-out both}
+#last-route{fill:none;stroke:#9cf5ff;stroke-width:.8;stroke-dasharray:1;animation:weave 2.4s ease both}
+.last-mark{position:absolute;inset:0;display:grid;place-items:center;animation:appear 1.7s 2.55s both}
+.last-mark svg{position:absolute;height:100%;width:100%}
+.farewell{max-width:490px;animation:appear 1.5s 3.3s both}
+.farewell p{color:var(--yellow)}
+#again{margin-top:22px;padding:9px 16px}
+@keyframes weave{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes fold{0%,62%{opacity:1}100%{opacity:0;transform:scale(.18) rotate(32deg)}}
+@keyframes appear{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+.paused .last-sky>svg{opacity:0}
+@media(prefers-reduced-motion:reduce){.last-sky>svg{opacity:0}.night *,#tune i{animation:none!important}}

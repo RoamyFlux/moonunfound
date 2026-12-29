@@ -1,0 +1,47 @@
+<button type="button" id="pixel" aria-label="Pet Pixel" title="Pet Pixel">
+  <svg viewBox="0 0 35 29" shape-rendering="crispEdges" aria-hidden="true">
+    <g class="tail" fill="#07091d" stroke="#8e81cd" stroke-width=".7">
+      <path d="M12 25H4v-2H2v-3H1v-6h2v-2h3v4H5v5h7Z"/>
+    </g>
+    <path fill="#9387cd" d="M10 27V17H8v-4h1V4h3v2h2v2h8V6h2V4h3v9h1v4h-2v10z"/>
+    <path fill="#08091b" d="M11 27V16H9v-3h1V5h1v2h2v2h10V7h2V5h1v8h1v3h-2v11Z"/>
+    <path fill="#dc80a5" d="M11 8v3h2v-1h-1V8zm14 0v3h-2v-1h1V8z"/>
+    <g class="gaze"><g class="eyes"><path fill="#6ffaff" d="M13 13h3v3h-3Z"/><path fill="#ffe76f" d="M21 13h3v3h-3Z"/></g></g>
+    <path fill="#fff3db" d="M18 19h1v2h2v1h-2v2h-1v-2h-2v-1h2z"/>
+    <path fill="#584e90" d="M11 26h4v1h-4zm10 0h4v1h-4z"/>
+    <g class="visor">
+      <path fill="#74e9ff" fill-opacity=".12" stroke="#98e4ef" stroke-width=".8" d="M12 1h13v2h3v3h2v4h1v5h-2v3h-3v1H11v-1H8v-3H6v-5h1V6h2V3h3Z"/>
+      <path fill="#e1faff" d="M12 3h5v1h-5v2h-2V4h2ZM8 7h1v3H8Z"/>
+      <path fill="#5e789e" d="M10 18h17v2H10zM5 11h3v5H5zm24 0h3v5h-3z"/>
+      <path fill="#87fcff" d="M5 12h2v3H5zM12 18h9v1h-9Z"/>
+      <path fill="#ffdf70" d="M30 12h2v3h-2z"/>
+    </g>
+    <path class="nap" fill="#bcdafe" d="M29 3h5v1h-1v1h-1v1h-1v1h3v1h-5V7h1V6h1V5h1V4h-3ZM35-4h5v1h-1v1h-1v1h-1v1h3v1h-5V0h1v-1h1v-1h1v-1h-3Z"/>
+    <path class="love" fill="#ff6893" d="M27 1h2v1h1V1h2v1h1v2h-1v1h-1v1h-1v1h-1V6h-1V5h-1V4h-1V2h1Z"/>
+  </svg>
+</button>
+<style>
+ #pixel{position:absolute;right:0;top:-12%;width:20%;padding:0;border:0;background:none;cursor:pointer;z-index:1}
+ svg{display:block;width:100%;overflow:visible}
+ .eyes{transform-origin:18px 15px;animation:blink 5.7s steps(1,end) infinite}
+ .tail{transform-origin:10px 23px;animation:wag 2.4s steps(4) infinite alternate}
+ .love{opacity:0}
+ #pixel:focus-visible .love,#pixel:hover .love,#pixel.petted .love{opacity:1}
+ #pixel.petted .eyes{animation:none;transform:scaleY(.33)}
+ @keyframes blink{94%,98%{transform:scaleY(1)}96%{transform:scaleY(.33)}}
+ @keyframes wag{to{transform:rotate(-19deg)}}
+ @media(prefers-reduced-motion:reduce){.eyes,.tail{animation:none}}
+ .visor,.nap{display:none}
+ #pixel.astronaut{position:absolute;inset:0 auto auto 0;width:clamp(46px,8vmin,84px);z-index:4;will-change:transform}
+ #pixel.astronaut .visor,#pixel.asleep .nap{display:block}
+ #pixel.astronaut .love{translate:3px -5px}
+ #pixel.asleep .eyes{animation:none;transform:scaleY(.28)}
+ #pixel.asleep .tail{animation-duration:6s}
+ .nap{animation:dream 2.6s steps(5) infinite}
+ @keyframes dream{0%{opacity:0}35%,70%{opacity:1}100%{opacity:0;transform:translate(2px,-5px)}}
+ @media(max-width:850px){#pixel.astronaut{width:44px}}
+</style>
+<script>
+ import {initPixel} from '../lib/pixel';
+ initPixel(document.querySelector<HTMLButtonElement>('#pixel')!);
+</script>

@@ -1,0 +1,95 @@
+<div class="sky" aria-hidden="true">
+  <canvas id="galaxy"></canvas>
+  <canvas id="aurora"></canvas>
+  <canvas id="tide"></canvas>
+  <canvas id="dust"></canvas>
+  <div class="glints">
+    {[[6,22],[29,13],[44,31],[47,68],[33,82],[11,80],[57,20],[87,15],[91,57],[84,80],[66,69],[95,34],[53,49],[20,17]].map(([x,y],i)=>
+      <i style={`left:${x}%;top:${y}%;--phase:-${(i*3.71)%11}s;--size:${[9,5,13,7][i%4]}px`}></i>
+    )}
+  </div>
+  <div class="daybreak"></div>
+  <div class="sky-events">
+    <i class="transit"></i>
+    <svg class="orbiter" viewBox="0 0 39 19" shape-rendering="crispEdges">
+      <path fill="#a5bfda" d="M0 9h39v2H0zM19 4h1v5h-1z"/>
+      <path fill="#375885" stroke="#90b8d3" d="M1 6h12v8H1zM26 6h12v8H26z"/>
+      <path stroke="#161d43" d="M5 6v8m4-8v8m21-8v8m4-8v8M1 10h12m13 0h12"/>
+      <path fill="#ffe2a0" d="M16 6h7v9h-7zM19 2h2v2h-2z"/>
+      <path fill="#9df4ff" d="M16 6h3v7h-3z"/>
+    </svg>
+    <svg class="cat-stars" viewBox="0 0 120 85">
+      <path d="M20 49 24 12 45 29 72 29 96 12 101 49 87 69 60 76 33 69Z" fill="none" stroke="#acdaff" stroke-width=".65" pathLength="1"/>
+      {[[20,49],[24,12],[45,29],[72,29],[96,12],[101,49],[87,69],[60,76],[33,69],[43,48],[77,48],[60,58]].map(([x,y],i)=>
+        <path transform={`translate(${x} ${y}) scale(${i===9||i===10?1.7:1})`} fill={i===9?'#6ffaff':i===10?'#ffe76f':'#ecf6ff'} d="M0-4 1-1 4 0 1 1 0 4-1 1-4 0-1-1Z"/>)}
+    </svg>
+  </div>
+  <canvas id="horizon"></canvas>
+  <div class="showers"></div>
+
+</div>
+<script>
+  import { initSkyEvents } from '../lib/sky-events';
+  initSkyEvents();
+  import { aurora, galaxy, horizon, planets, starTide } from '../lib/cosmos';
+  planets();
+  starTide(document.querySelector<HTMLCanvasElement>('#tide')!);
+  aurora(document.querySelector<HTMLCanvasElement>('#aurora')!);
+  requestAnimationFrame(()=>{
+    horizon(document.querySelector<HTMLCanvasElement>('#horizon')!);
+    galaxy(document.querySelector<HTMLCanvasElement>('#galaxy')!);
+  });
+  // Paint the dense dust once. Only the composited layer moves with the pointer.
+  const dust = document.querySelector<HTMLCanvasElement>('#dust')!;
+  const ctx = dust.getContext('2d')!;
+  function paint() {
+    const ratio = Math.min(devicePixelRatio, innerWidth<=850 ? 1.5 : 2);
+    const w = dust.clientWidth, h = dust.clientHeight;
+    dust.width = w * ratio;
+    dust.height = h * ratio;
+    ctx.scale(ratio,ratio);
+    let seed = 829;
+    const rand = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+    const scatter = () => rand()+rand()+rand()+rand()-2;
+    for(let i=0;i<(w<=850?3500:7800);i++) {
+      const x = rand()*w;
+      const y = i<1220 ? rand()*h : h*(1.18-1.02*x/w-.077*Math.sin(x/w*8)+scatter()*.19);
+      const r = i<1220 ? .2+rand()**5*1.05 : .18+rand()*.54;
+      ctx.fillStyle = i%11===0 ? '#fce1af' : i%3 ? '#a8dbff' : '#ebfaff';
+      ctx.globalAlpha = (.1+rand()*.88)*(i<1220?1:.48)*(x<w*.39?.55:1);
+      ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+      if(i<1220 && i%61===0) {
+        const size=2+rand()*5;
+        ctx.shadowBlur=7;ctx.shadowColor='#81eaff';
+        ctx.beginPath();ctx.moveTo(x,y-size);ctx.lineTo(x+.8,y-.7);ctx.lineTo(x+size*.8,y);ctx.lineTo(x+.8,y+.7);ctx.lineTo(x,y+size);ctx.lineTo(x-.8,y+.7);ctx.lineTo(x-size*.8,y);ctx.lineTo(x-.8,y-.7);ctx.fill();
+        ctx.shadowBlur=0;
+      }
+    }
+  }
+  new ResizeObserver(paint).observe(dust);
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const toggle = document.querySelector<HTMLButtonElement>('#motion')!;
+  let pause = motion.matches;
+  try { pause ||= localStorage.getItem('sky-paused')==='true' } catch {}
+  function sync(){
+    document.body.classList.toggle('paused',pause);
+    toggle.setAttribute('aria-pressed',String(!pause));
+    toggle.textContent = 'Motion';
+    dust.style.transform='';
+  }
+  sync();
+  toggle.onclick=()=>{
+    pause=!pause;
+    sync();
+    try { localStorage.setItem('sky-paused',String(pause)) } catch {}
+  };
+  motion.onchange=()=>{pause=motion.matches;sync()};
+  window.addEventListener('pointermove',e=>{
+    if(!pause && e.pointerType==='mouse') dust.style.transform='translate('+(e.clientX/innerWidth-.5)*-20+'px,'+(e.clientY/innerHeight-.5)*-16+'px)';
+  });
+</script>
+<script>
+ import {valley} from '../lib/valley';
+ const landscape=document.querySelector<HTMLCanvasElement>('#valley')!;
+ valley(landscape,document.querySelector<HTMLCanvasElement>('#local-train')!);
+</script>

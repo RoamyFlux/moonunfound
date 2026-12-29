@@ -1,0 +1,50 @@
+<header class="site-header">
+  <div class="header-inner">
+    <a href="/" class="brand" aria-label="moonunfound, home">
+      <img class="brand-mark" src="/brand/micro-on-dark.svg" alt="" width="43" height="43" />
+      <span>moonunfound<span class="brand-dot">.</span></span>
+    </a>
+    {Astro.url.pathname==='/' && <button type="button" id="route-action" hidden>
+      <span aria-hidden="true">{Array.from({length:6},()=> <i></i>)}</span>
+      <b></b>
+    </button>}
+    <details class="sky-settings">
+      <summary>
+        <svg aria-hidden="true" width="17" height="17" viewBox="0 0 18 18" stroke="currentColor" fill="none" stroke-width="1.5">
+          <path d="M1 5h3m4 0h9M1 13h9m4 0h3"/><circle cx="6" cy="5" r="2"/><circle cx="12" cy="13" r="2"/>
+        </svg>
+        <span>Sky settings</span>
+      </summary>
+      <div class="switches">
+        {Astro.url.pathname==='/' && <>
+          <button type="button" id="replay-origin" hidden>Replay intro</button>
+          <button type="button" id="replay-end" hidden>Replay ending</button>
+          <button type="button" id="dream" hidden>Dream mode</button>
+          <button type="button" id="weather" aria-pressed="false">Studio rain</button>
+          <button type="button" id="depth" hidden aria-pressed="true">3D planets</button>
+        </>}
+        <button id="motion" type="button" aria-pressed="false">Pause motion</button>
+      </div>
+    </details>
+    <a class="header-link" href="https://github.com/RoamyFlux" target="_blank" rel="noopener noreferrer">
+      GitHub <span aria-hidden="true">↗</span>
+    </a>
+  </div>
+</header>
+<script>
+ const settings=document.querySelector<HTMLDetailsElement>('.sky-settings')!;
+ document.addEventListener('click',event=>{
+  if(!settings.contains(event.target as Node))settings.open=false
+ });
+ settings.addEventListener('focusout',event=>{
+  if(event.relatedTarget && !settings.contains(event.relatedTarget as Node))settings.open=false
+ });
+ document.addEventListener('keydown',event=>{
+  if(!settings.open)return;
+  if(event.key==='Escape'){
+   settings.open=false;
+   settings.querySelector('summary')!.focus();
+   event.preventDefault();
+  }
+ },true)
+</script>

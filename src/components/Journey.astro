@@ -1,0 +1,41 @@
+---
+import mark from '../../public/brand/essential-on-dark.svg?raw';
+import '../styles/journey.css';
+---
+<div id="alignment" aria-hidden="true"><i></i><i></i><b>✦</b></div>
+<div id="rush" aria-hidden="true">
+  {Array.from({length:68},(_,i)=><i style={`--a:${i*137.5}deg;--delay:-${(i*71)%1000}ms`}></i>)}
+</div>
+<output id="whisper" role="status"></output>
+<dialog id="receiver" class="night" aria-label="Lost transmissions">
+  <form method="dialog"><button aria-label="Close receiver">×</button></form>
+  <small>MU / 07　 ·　 Lost transmissions</small>
+  <div class="readout"><strong id="frequency"></strong><span id="bars"></span></div>
+  <div class="wave" aria-hidden="true">{Array.from({length:57},(_,i)=><i style={`--n:${Math.round(5+26*Math.abs(Math.sin(i*.33)*Math.cos(i*.19)))}px;animation-delay:-${i*69}ms`}></i>)}</div>
+  <label for="dial">Tune the signal</label>
+  <input id="dial" type="range" min="880" max="1080" value="917" step="1"/>
+  <div class="stations"><button id="lower" aria-label="Previous transmission">←</button><span>88.0　 ·　 108.0</span><button id="higher" aria-label="Next transmission">→</button></div>
+  <p id="broadcast" aria-live="polite"></p>
+</dialog>
+<dialog id="unfound" class="night" aria-label="The Unfound Moon">
+  <form method="dialog"><button aria-label="Leave the moon">×</button></form>
+  <div class="luna" aria-hidden="true"><i></i></div>
+  <small>07　 /　 The Unfound Moon</small>
+  <h2>You found the moon I couldn’t.</h2>
+  <div class="relics">
+    <button aria-label="Sketchbook" aria-pressed="true"><svg viewBox="0 0 48 40"><path d="M4 6Q15 4 24 9Q33 4 44 6V34Q34 32 24 37Q14 32 4 34ZM24 9V37M9 24l5-8 5 7M30 14l6 6m0-6-6 6"/></svg></button>
+    <button aria-label="Skateboard" aria-pressed="false"><svg viewBox="0 0 48 40"><path d="M3 22q2 5 8 4l26-9q6-2 6-8M13 26l2 4m17-11 2 4"/><circle cx="16" cy="32" r="3"/><circle cx="35" cy="25" r="3"/></svg></button>
+    <button aria-label="Satellite" aria-pressed="false"><svg viewBox="0 0 48 40"><path d="M18 13h12v14H18zM4 15h11v10H4zm29 0h11v10H33zM24 13V6m-4-2q4 5 8 0M9 15V25M39 15V25M4 20h14m12 0h14"/></svg></button>
+  </div>
+  <p id="keepsake" aria-live="polite"></p>
+</dialog>
+<dialog id="finale" class="night" aria-label="Your constellation">
+  <form method="dialog"><button aria-label="Close ending">×</button></form>
+  <div class="last-sky"><svg viewBox="0 0 300 160" aria-hidden="true"><path id="last-route" pathLength="1"/></svg><div class="last-mark"><Fragment set:html={mark}/></div></div>
+  <div class="farewell">
+    <small>Six worlds　 ·　 One sky</small>
+    <h2>Thanks for spending a little time in my universe.</h2>
+    <p>— Roamy</p>
+    <button id="again">Back to the stars ↗</button>
+  </div>
+</dialog>

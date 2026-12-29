@@ -1,0 +1,40 @@
+<!-- A one-seat coffee shop built into a little orbital radio relay. -->
+<button id="coffee-relay" class="relay" type="button" aria-label="Tune in at the orbital café" title="Café radio · 91.7 FM" hidden>
+  <svg viewBox="0 0 100 60" shape-rendering="crispEdges" aria-hidden="true">
+    <g fill="#131831">
+      <path d="M9 37h78v6h-7v4h-8v4H61v4H40v-4H28v-3H17v-5H9z"/>
+      <path fill="#526383" d="M12 39h73v2H12zm9 4h15v3H21zm45 1h12v2H66zM38 48h25v2H38z"/>
+      <path fill="#a1c3cb" d="M13 38h72v1H13zM44 51h12v1H44z"/>
+      <path fill="#293756" d="M28 42h4v2h-4zm8 1h28v5H36zm34 5h-8v-2h8z"/>
+      <path fill="#0b1323" d="M39 44h14v2H39zm17 0h4v2h-4z"/>
+      <path fill="#70c9cb" d="M24 41h5v1h-5zM65 42h3v2h-3z"/>
+      <!-- Solar cells and their little orange hinges. -->
+      {[0,1].map(side=><g transform={side?'translate(100 0) scale(-1 1)':''}>
+        <path d="M2 28h20v3h8v4h-8v4H2z"/>
+        <path fill="#9cbdd2" d="M3 29h18v9H3z"/>
+        <path fill="#364f81" d="M4 30h4v3H4zm6 0h4v3h-4zm6 0h4v3h-4zM4 34h4v3H4zm6 0h4v3h-4zm6 0h4v3h-4z"/>
+        <path fill="#ee9260" d="M22 32h4v2h-4z"/>
+      </g>)}
+      <path d="M26 39V22h3v-5h5v-3h23v3h7v4h8v18z"/>
+      <path fill="#415377" d="M29 23h39v15H29z"/>
+      <path fill="#c2d7cd" d="M31 18h30v2H31zm5-3h19v2H36zm29 9h4v12h-4z"/>
+      <path fill="#202440" d="M30 24h33v14H30z"/>
+      <path fill="#ffae65" d="M32 25h21v10H32zm24 0h5v7h-5z"/>
+      <path fill="#ffe5a0" d="M32 25h21v4H32zm24 0h5v3h-5z"/>
+      <path fill="#9c5145" d="M37 26h1v9h-1zm10 0h1v9h-1zM31 34h23v2H31z"/>
+      <path d="M40 34v-4h1v-1h1v1h2v-1h1v5zm10-2h2v2h-2z"/>
+      <path fill="#f2a263" d="M26 21h39v3H26z"/>
+      <path fill="#a94d4a" d="M26 23h39v2H26z"/>
+      {[28,36,44,52,60].map(x=><path fill="#ffe6be" d={`M${x} 21h4v3h-4z`}/>)}
+      <!-- Cup sign and steam -->
+      <path d="M35 6h14v2h3v6h-5v3H35z"/>
+      <path fill="#ffe4b5" d="M36 7h11v2h4v4h-4v2H36zm11 3v2h2v-2z" fill-rule="evenodd"/>
+      <path class="steam" fill="#bdeff0" d="M38 5V3h1V1h1v3h-1v1zm5 0V2h1V0h1v3h-1v2z"/>
+      <!-- Dish, receiver and roof lights -->
+      <path fill="#819cbb" d="M67 22V12h2v10zm-4-10h10v2H63zm7-2h6v2h-6zm5-4h2v4h-2zM59 8h2v4h-2z"/>
+      <path fill="#d0e3e0" d="M60 9h11v2H60zm9-2h5v2h-5zm4-2h3v2h-3zm-6 0h1v4h-1z"/>
+      <path class="pulse-one" fill="#78f9ff" d="M65 3h4v3h-4z"/>
+      <path class="pulse-two" fill="#ffd476" d="M29 14h2v3h-2z"/>
+    </g>
+  </svg>
+</button>

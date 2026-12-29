@@ -1,0 +1,126 @@
+/* Six pin lights, one for each world. */
+.header-inner .sky-settings{margin-left:0}
+#route-action{
+  margin-left:auto;display:flex;gap:12px;align-items:center;min-height:42px;
+  padding:0 4px;border:0;background:none;cursor:pointer;color:#b3cecf;font:12px var(--mono)
+}
+#route-action span{display:flex;align-items:center;gap:5px}
+#route-action b{font-weight:400;white-space:nowrap}
+#route-action i{width:5px;aspect-ratio:1;box-shadow:inset 0 0 0 1px #708699}
+#route-action .lit{box-shadow:none;background:#84dad8}
+#route-action.complete{color:var(--yellow)}
+#route-action.complete .lit{background:#ffdb94}
+#route-action.complete .lit:nth-child(3){width:11px;clip-path:polygon(50% 0,64% 36%,100% 50%,64% 64%,50% 100%,36% 64%,0 50%,36% 36%)}
+#route-action:hover,#route-action:focus-visible{color:#fff6dc}
+@media(max-width:740px){
+  .header-inner:has(#route-action){gap:14px}
+  #route-action span{display:none}
+}
+@media(max-width:570px){
+  .header-inner:has(#route-action) .header-link{display:none}
+  .header-inner:has(#route-action){gap:8px}
+  .header-inner:has(#route-action) .brand{font-size:16px}
+  .header-inner:has(#route-action) .brand-mark{width:30px}
+  #route-action{font-size:11px}
+}
+@media(max-width:365px){.header-inner:has(#route-action) .brand>span{display:none}}
+/* Keep the café above the limb, clear of the reading column and navigation. */
+:is([data-atmosphere=home],.immersive) #coffee-relay{
+ position:fixed;display:block;left:35%;bottom:10.5svh;z-index:4;transform:none;
+ width:clamp(98px,10vw,169px);background:none;padding:0;border:0;cursor:pointer;
+ animation:cafe-drift 13s ease-in-out infinite alternate;
+ filter:drop-shadow(0 3px #090c19) drop-shadow(0 0 9px #7597ca38)
+}
+#coffee-relay svg{display:block;width:100%;overflow:visible;transition:scale .3s}
+#coffee-relay:is(:hover,:focus-visible) svg{scale:1.09}
+body:is(.cutting,.in-flight) #coffee-relay,body[data-dream] #coffee-relay{visibility:hidden}
+@keyframes cafe-drift{from{translate:-3px 4px}to{translate:11px -6px}}
+@media(max-width:850px){
+ :is([data-atmosphere=home],.immersive) #coffee-relay{
+   position:absolute;left:7%;bottom:48px;width:87px
+ }
+ main:has(#coffee-relay){position:relative}
+ .immersive .world{padding-bottom:100px}
+}
+@media(max-height:630px) and (min-width:851px){
+ :is([data-atmosphere=home],.immersive) #coffee-relay{width:82px;left:33%;bottom:6svh}
+}
+@media(prefers-reduced-motion:reduce){#coffee-relay.relay{animation:none!important}}
+/* Color stays on the sprites. Give the small lights room to read. */
+:is([data-atmosphere=home],.immersive) #galaxy{opacity:.31}
+:is([data-atmosphere=home],.immersive) #aurora{opacity:.4}
+:is([data-atmosphere=home],.immersive) #tide{opacity:.54}
+.glints i{filter:none;clip-path:polygon(50% 0,63% 36%,100% 50%,63% 63%,50% 100%,36% 63%,0 50%,36% 36%);background:currentColor}
+.celestial-map .orbit-node.charted .orbit-dot::before{opacity:0}
+.celestial-map .orbit-node:is(:hover,:focus-visible) .orbit-dot::before{opacity:.8;border-color:#fada93}
+.celestial-map .orbit-node .orbit-label{background:transparent;color:#d7e4e8;text-shadow:0 2px 2px #060a18,0 0 8px #05081a}
+.celestial-map .orbit-node:is(:hover,:focus-visible,[aria-current]) .orbit-label{color:#ffe2a3}
+.orbit-node.charted .orbit-label:after{opacity:.8;background:#8edfdb;box-shadow:none}
+.celestial-map #trail path{stroke:#94d9df52;stroke-dasharray:1.5 7}
+.celestial-map .core .eclipse{background:#0c162b;box-shadow:0 0 0 1px #82c2cb85,0 0 23px #56b6ca22}
+.celestial-map .core .core-halo{opacity:.4}
+.immersive #moon-seven{left:58%;top:55%}
+.celestial-map .orbit-node .orbit-dot .surface.painted{filter:drop-shadow(0 2px #090f21)}
+.celestial-map .orbit-node .orbit-dot{border:0}
+.celestial-map .orbit-node .orbit-dot .surface.painted{transition:translate .22s}
+#pixel.astronaut{filter:drop-shadow(0 2px #080f1d)}
+/* Keep the controls in the same ink and paper tones as the sprites. */
+.map-caption #expand,#again,#return-map{border:1px solid #6e9baa85;border-radius:3px;color:#a5e4e0;background:#0c1528;box-shadow:0 2px #060c18}
+.map-caption #expand:hover,#again:hover,#return-map:hover{background:#172c3d;border-color:#92d4d0}
+.night small{color:#97ded9}
+#receiver{background:#101d30;border-color:#5e8193;border-radius:6px;box-shadow:inset 0 -5px #0b1323}
+#receiver .readout{background:#08161c;color:#b5ecdd}
+#receiver .wave{background:repeating-linear-gradient(0deg,#163039 0 1px,#08161c 1px 5px)}
+#receiver .wave i{background:#80cbc2}
+#receiver .stations button{border-radius:2px;background:#23384b;border-color:#587187;color:#ffdda2;box-shadow:0 3px #050c1d}
+#receiver .stations button:active{translate:0 2px;box-shadow:none}
+#receiver #broadcast{font-size:14px;color:#fae5bc}
+#unfound,#finale{background-color:#0b1023;background-image:radial-gradient(ellipse at 50% 25%,#27375888,transparent 60%)}
+#finale:before,#unfound:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(1px 1px at 12% 32%,#a9c6e6 85%,transparent) 0 0/149px 123px,radial-gradient(1px 1px at 73% 69%,#ffdfaf 80%,transparent) 0 0/197px 157px;opacity:.4;mask-image:linear-gradient(100deg,black,transparent 48%,black)}
+#finale .farewell{position:relative}
+/* Keep the accent word on the same type scale as its heading. */
+.world .scene-title em{font-size:inherit;letter-spacing:inherit}
+.world .scene-title{letter-spacing:-.048em}
+.world .projects-panel .scene-title{font-size:clamp(31px,3.95vw,60px);line-height:1.1}
+.world .projects-panel .subcopy{margin-top:10px}
+.projects-panel .project-entry{position:relative;grid-template-columns:24px minmax(0,1fr);gap:12px;padding:11px 0}
+.project-glyph{width:20px;height:20px;margin-top:3px;opacity:.72}
+.project-entry:is(:hover,:has([aria-pressed=true])) .project-glyph{opacity:1}
+.projects-panel .project-entry:has([aria-pressed=true]){background:none;border-color:#8cada955}
+.project-entry:has([aria-pressed=true]) .project-glyph{filter:drop-shadow(0 0 5px #a2e1ff44)}
+.projects-panel .pick-project:after{content:"";position:absolute;inset:0}
+.project-entry:hover .pick-project{color:var(--cyan)}
+.projects-panel .project-heading h3{font-size:19px}
+.projects-panel .project-heading span,.projects-panel .stack-label{font-size:11px;color:#aac0d0}
+#model{touch-action:pan-y;cursor:grab}
+#model:active{cursor:grabbing}
+body:not([data-atmosphere=home]):not(.immersive) .sky .glints{opacity:.45}
+body:not([data-atmosphere=home]):not(.immersive) .sky #tide{opacity:.12}
+@media(min-width:851px) and (max-height:850px){
+ [data-atmosphere=projects]:not(.immersive) .world{padding-top:14px;row-gap:10px;padding-bottom:12px}
+ .projects-panel .eyebrow{margin-bottom:12px}
+ .projects-panel .project-entry{padding:8px 0}
+ .projects-panel .project-constellation{margin:12px 0}
+ .projects-panel .text-link{margin-top:6px}
+}
+@media(max-width:550px){
+ .world .scene-title{font-size:clamp(28px,8.1vw,40px)}
+ .projects-panel .project-heading{column-gap:10px}
+ .projects-panel .project-entry{grid-template-columns:20px minmax(0,1fr);gap:8px}
+ .projects-panel .project-glyph{width:16px;height:16px}
+}
+
+/* The shafts converge at the same point used by the planet shader. */
+:is([data-atmosphere=home],.immersive) .daybreak::after{
+ inset:auto;bottom:50%;left:50%;width:130%;height:180%;translate:-50% 0;
+ background:conic-gradient(from 0deg at 50% 100%,
+ #ffdaa933,transparent 3deg 15deg,#ffe7c016 17deg,transparent 25deg 38deg,
+ #ffd7b91c 42deg,transparent 45deg 59deg,#ffd7b916 61deg,transparent 68deg 304deg,
+ #efc4aa12 313deg,transparent 318deg 339deg,#ffe5bd14 346deg,transparent 350deg,#ffdaa933);
+ mask-image:radial-gradient(ellipse at 50% 100%,#000 0%,transparent 69%);
+ pointer-events:none
+}
+:is([data-atmosphere=home],.immersive) .sky-events .transit{z-index:0}
+@media(max-width:850px){
+ [data-atmosphere=home] .sky-events .transit{left:20%;bottom:85px}
+}

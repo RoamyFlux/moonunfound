@@ -1,0 +1,22 @@
+{
+  "name": "moonunfound",
+  "version": "0.7.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "preview:file": "astro build && node scripts/preview-file.mjs"
+  },
+  "dependencies": {
+    "astro": "5.18.2",
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "@types/three": "^0.180.0",
+    "typescript": "~5.9.2"
+  }
+}

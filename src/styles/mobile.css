@@ -1,0 +1,149 @@
+/* The sky reaches the edges. Text and tap targets stay inside the safe area. */
+@media (max-width:850px), (max-width:1024px) and (max-height:520px){
+ :root{
+   --edge:max(16px,4.8vw,env(safe-area-inset-left),env(safe-area-inset-right));
+   --chin:env(safe-area-inset-bottom,0px);
+   -webkit-text-size-adjust:100%;
+   scroll-padding-block:12px calc(70px + var(--chin))
+ }
+ .container,.site-header .header-inner{width:calc(100% - 2 * var(--edge))}
+ .site-header{padding-top:env(safe-area-inset-top);z-index:10}
+ .site-header .header-inner{min-height:56px;flex-wrap:nowrap}
+ .header-inner .brand{min-height:44px;flex-shrink:0}
+ .site-header .sky-settings summary{min-width:44px;min-height:44px;justify-content:center}
+ .sky-settings .switches{max-height:calc(100dvh - 75px - var(--chin) - env(safe-area-inset-top));overscroll-behavior:contain}
+ .sky-settings .switches button{min-height:44px}
+ .footer{padding-bottom:var(--chin)}
+ .footer-inner{gap:6px 12px;text-align:center;justify-content:center}
+ .world.is-enhanced{width:min(550px,100% - 2 * var(--edge));grid-template-columns:minmax(0,1fr);gap:20px;min-height:0;padding-block:18px 14px}
+ .world.is-enhanced .world-copy{padding:0}
+ .world.is-enhanced .observatory{width:100%;max-width:500px;min-width:0;grid-template-columns:minmax(0,1fr)}
+ .world.is-enhanced .landings:not([hidden]){display:block}
+ .world.is-enhanced:has(.landings:not([hidden])) .observatory{grid-row:1}
+ .world.is-enhanced:has(.landings:not([hidden])) .world-copy{grid-row:2}
+ .world.is-enhanced .scene-panel{max-width:100%;padding-right:0}
+ .world.is-enhanced .scene-title{font-size:clamp(30px,8vw,43px);line-height:1.12}
+ .world.is-enhanced .eyebrow{margin-bottom:12px}
+ .world.is-enhanced .intro-copy{font-size:17px;line-height:1.5;margin-top:15px}
+ .world.is-enhanced .subcopy{font-size:15px}
+ .world.is-enhanced .beam-link,.world.is-enhanced .text-link,.world .study-links button,#home .coffee-line{min-height:44px}
+ .world.is-enhanced .actions{gap:6px 18px;align-items:center;margin-top:9px}
+ #home .actions .beam-link{padding:10px 13px;gap:10px}
+ #home .actions .text-link{font-size:14px;display:inline-flex;align-items:center}
+ #home .greeting{width:min(76vw,305px)}
+ #home .intro-title{font-size:clamp(23px,6vw,29px)}
+ #home .coffee-line{margin-top:0}
+ #home .intro-copy{margin-top:10px;text-wrap:pretty;max-width:38ch}
+ [data-atmosphere=home]:not(.immersive) .world.is-enhanced{padding-bottom:14px;gap:16px;grid-template-rows:auto auto}
+ [data-atmosphere=home]:not(.immersive) .world.is-enhanced .observatory{width:min(100%,440px)}
+ .world .celestial-map{width:100%;aspect-ratio:1.08;min-height:292px}
+ .celestial-map .map-guides{transform:none;overflow:clip}
+ .world .celestial-map{overflow:clip;overflow-clip-margin:8px}
+ .immersive .celestial-map .map-guides{inset:auto;left:50%;top:49%;width:100%;height:auto;aspect-ratio:1;translate:-50% -50%}
+ .celestial-map .orbit-node{min-width:62px;min-height:54px;justify-content:center;padding:4px 2px;gap:5px;touch-action:manipulation}
+ .celestial-map .orbit-node .orbit-label{font-size:12px;line-height:1.2;margin:0;position:relative;padding:2px 5px}
+ .celestial-map .orbit-node .orbit-dot{flex:none}
+ .celestial-map .orbit-node[data-scene-link=home]{--size:clamp(32px,9vw,42px);top:12%}
+ .celestial-map .orbit-node[data-scene-link=about]{--size:clamp(38px,11vw,54px);top:28%;left:16%}
+ .celestial-map .orbit-node[data-scene-link=projects]{--size:clamp(49px,14vw,74px);top:28%;left:81%}
+ .celestial-map .orbit-node[data-scene-link=now]{--size:clamp(42px,12vw,65px);top:71%;left:18%}
+ .celestial-map .orbit-node[data-scene-link=archive]{--size:clamp(34px,10vw,50px);top:71%;left:83%}
+ .celestial-map .orbit-node[data-scene-link=journal]{--size:28px;top:89%}
+ .celestial-map .core{width:29%;top:49%}
+ .world .celestial-map #moon-seven{left:74%;top:52%}
+ .world.is-enhanced .map-caption{padding:0;justify-content:center;gap:12px;flex-wrap:nowrap;margin-top:8px;background:none}
+ .world .map-caption #coffee-relay{position:relative;inset:auto;width:76px;min-height:44px;animation:none;translate:none;transform:none;flex-shrink:0}
+ .world .map-caption #tune{background:#091326bd;border-radius:4px;justify-content:center}
+ .world .map-caption #tune,.world .map-caption #expand{min-height:44px;min-width:46px;font-size:12px}
+ .world .map-caption #expand{padding:8px 12px}
+ .world .map-caption .planet-tip{display:none}
+ body.immersive .world.is-enhanced{min-height:calc(100svh - 58px - env(safe-area-inset-top) - var(--chin));padding-block:10px 18px}
+ body.immersive .footer{display:none}
+ body.immersive .celestial-map{height:clamp(335px,100svh - 174px - env(safe-area-inset-top) - var(--chin),680px);aspect-ratio:auto}
+ body.immersive .celestial-map .orbit-node[data-scene-link=projects]{left:77%;top:30%;--size:clamp(58px,19vw,94px)}
+ body.immersive .celestial-map .orbit-node[data-scene-link=now]{--size:clamp(46px,15vw,78px);left:20%}
+ body.immersive .map-guides .guide,.immersive .dial,.immersive .orbital-particle{display:none}
+ body.immersive .world .map-caption{padding-bottom:var(--chin)}
+ .world.is-enhanced .world-bottom{position:sticky;bottom:0;z-index:5;align-self:end;padding:5px 4px calc(5px + var(--chin));gap:4px;background:#080f20f5;border:1px solid #39536785;border-radius:6px}
+ .world-bottom .step-link,.world-bottom #return-map{min-height:44px;min-width:44px;justify-content:center;gap:4px;padding:7px;font-size:12px;white-space:nowrap}
+ .world .tools{gap:8px;margin-top:14px}
+ .world .tools button,.world .tools .swatch{min-width:44px;min-height:44px;padding:8px 10px}
+ .world .tools .swatch{padding:0;border:10px solid transparent;background-clip:padding-box}
+ .world .tools .swatch[aria-pressed=true]{outline-offset:-6px}
+ .world .tools #project-name{min-width:8em;font-size:13px}
+ .world .tools #track{width:32vw;min-height:44px}
+ .world .book{height:auto;aspect-ratio:auto;touch-action:pan-y pinch-zoom}
+ .world .book article{padding:8%;gap:14px}
+ .world .book p{font-size:clamp(17px,4.5vw,21px)}
+ .world .studio .spot{width:clamp(30px,10vw,44px)}
+ .world .scene-note{font-size:13px}
+ .world .tools button:active,.step-link:active,#expand:active{background:#244758}
+ .world .orbit-node:active .orbit-dot{scale:.94}
+ .journal-article{padding-block:36px}
+ .journal-article h1{font-size:clamp(35px,9vw,54px)}
+ .journal-article .prose{font-size:17px}
+ .night,#story{max-height:calc(100dvh - 30px - env(safe-area-inset-top) - var(--chin));max-width:calc(100vw - 2 * var(--edge));overflow:auto;overscroll-behavior:contain}
+ .night form button,#story button{min-width:44px;min-height:44px}
+ .night form,#story form{position:sticky;top:0;z-index:2;height:0;text-align:right;translate:14px -18px}
+ #story button{position:static}
+ #receiver form{translate:12px -38px}
+ #receiver{padding-inline:18px}
+ #receiver #dial{height:44px}
+ #receiver .stations button{min-width:44px;min-height:44px}
+ #finale.night{padding:calc(44px + env(safe-area-inset-top)) var(--edge) calc(25px + var(--chin))}
+ #finale.night form{position:absolute;inset:max(10px,env(safe-area-inset-top)) var(--edge) auto auto;width:auto;translate:none}
+ #finale.night form button{background:#0b1427e6;border-radius:4px}
+ #origin button{right:var(--edge);bottom:max(12px,var(--chin))}
+ #whisper{width:max-content;max-width:88vw;bottom:calc(75px + var(--chin))}
+}
+@media(max-width:365px){
+ .world-bottom .step-link span:not([aria-hidden]){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .world.is-enhanced .actions{gap:12px}
+ .world .tools{gap:4px}
+ .world .tools button{font-size:12px;padding-inline:7px}
+ .world .map-caption #expand{font-size:11px;padding-inline:8px}
+ .world .map-caption{gap:5px}
+}
+/* Wide phones: keep both halves of the scene visible, and use a panoramic map. */
+@media(min-width:540px) and (max-width:1024px) and (max-height:520px){
+ :root{--edge:max(20px,env(safe-area-inset-left),env(safe-area-inset-right))}
+ .site-header .header-inner{min-height:46px}
+ .world.is-enhanced{width:calc(100% - 2 * var(--edge));grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px 22px;align-items:start;padding-top:12px}
+ .world.is-enhanced .observatory{grid-column:2;grid-row:1;align-self:start}
+ .world.is-enhanced:has(.landings:not([hidden])) .world-copy{grid-column:1;grid-row:1}
+ .world.is-enhanced .world-bottom{grid-column:1/-1;position:relative}
+ .world.is-enhanced .scene-title,.world.is-enhanced #about .scene-title{font-size:clamp(25px,4.8vw,38px)}
+ .world.is-enhanced .intro-copy,.world.is-enhanced #about .intro-copy{font-size:16px}
+ .world.is-enhanced .greeting{width:min(95%,235px)!important}
+ .world.is-enhanced .actions{gap:8px}
+ .world.is-enhanced #home .eyebrow{font-size:9px;letter-spacing:.03em}
+ .world.is-enhanced .celestial-map{min-height:264px;aspect-ratio:1.35}
+ .world .celestial-map .orbit-node[data-scene-link=projects]{--size:clamp(42px,8vw,54px)}
+ .world .celestial-map .orbit-node[data-scene-link=now]{--size:42px}
+ .world .celestial-map .orbit-node[data-scene-link=about]{--size:36px}
+ .world .celestial-map .orbit-node[data-scene-link=archive]{--size:34px}
+ .world .celestial-map .core{width:min(24%,88px)}
+ .world .celestial-map .guide,.world .celestial-map .dial{display:none}
+ body.immersive .world.is-enhanced{min-height:0;padding:0;display:block}
+ body.immersive .world .observatory{width:100%;max-width:none}
+ body.immersive .world .celestial-map{height:calc(100svh - 116px - var(--chin));min-height:205px}
+ body.immersive .world .celestial-map .orbit-node[data-scene-link=projects]{left:17%;top:56%;--size:clamp(58px,21svh,92px)}
+ body.immersive .world .celestial-map .orbit-node[data-scene-link=about]{left:34%;top:25%}
+ body.immersive .world .celestial-map .orbit-node[data-scene-link=home]{left:35%;top:79%}
+ body.immersive .world .celestial-map .orbit-node[data-scene-link=journal]{left:62%;top:21%}
+ body.immersive .world .celestial-map .orbit-node[data-scene-link=now]{left:71%;top:70%;--size:clamp(43px,15svh,70px)}
+ body.immersive .world .celestial-map .orbit-node[data-scene-link=archive]{left:88%;top:32%}
+ body.immersive .world .celestial-map #moon-seven{left:84%;top:67%}
+ body:not(.immersive) .world .celestial-map #moon-seven{left:72%;top:52%}
+ body:not(.immersive) .world .celestial-map .orbit-node[data-scene-link=projects]{top:25%}
+ body:not(.immersive) .world .celestial-map .orbit-node[data-scene-link=archive]{top:75%}
+ body.immersive .world .celestial-map .core{width:min(20svh,92px)}
+ body.immersive .world .map-caption{margin:0}
+ .origin-sign{font-size:clamp(14px,4.3svh,19px)}
+ .night .last-sky{width:min(45vw,40svh)}
+ #finale.night{padding-block:22px}
+
+ #finale.night h2{margin:5px auto;font-size:19px}
+ #finale.night #again{margin-top:8px}
+ #finale.night p{margin:0}
+}
