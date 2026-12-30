@@ -50,7 +50,16 @@ function sketch(){
   if(previous){c.moveTo(...previous);c.lineTo(...p);c.stroke()}else{c.arc(...p,6,0,7);c.fill()}
  }
  function reset(){
-  c.shadowBlur=0;c.fillStyle='#050e1a';c.fillRect(0,0,1200,800);
+  c.shadowBlur=0;
+  const night=c.createLinearGradient(0,0,0,800);
+  night.addColorStop(0,'#060d1f');night.addColorStop(.72,'#10263a');night.addColorStop(1,'#245063');
+  c.fillStyle=night;c.fillRect(0,0,1200,800);
+  // A low silhouette leaves almost the entire sky free for drawing.
+  for(let x=0;x<1200;x+=4){
+   const y=756+24*Math.sin(x*.012)+10*Math.cos(x*.036)+5*Math.sin(x*.14);
+   c.fillStyle='#132938';c.fillRect(x,y,4,800-y);
+   c.fillStyle='#081521';c.fillRect(x,777+15*Math.cos(x*.015),4,40)
+  }
   c.fillStyle='#a9dfff88';for(let i=1;i<230;i++)c.fillRect((i*841)%1200,(i*i*27)%799,2,2);
   strokes.forEach(s=>s.points.forEach((p,i)=>mark(s.ink,p,s.points[i-1])));
   undo.disabled=save.disabled=!strokes.length;
@@ -74,6 +83,17 @@ function sketch(){
 }
 export function initLandings(){
  const places=all('[data-place]'),shapes=all('[data-shape]').sort((a,b)=>Number(a.dataset.shape)-Number(b.dataset.shape)),projects=all('.pick-project');
+ const description=get('.project-details');
+ const details=description.querySelectorAll<HTMLElement>('[id^="project-detail-"]');
+ const projectView=get('[data-place="projects"]');
+ const projectList=get('.project-constellation');
+ const stacked=matchMedia('(max-width:850px) and (min-height:521px), (max-width:539px)');
+ function placeDescription(){
+  if(stacked.matches) projectView.append(description);
+  else projectList.after(description);
+ }
+ placeDescription();
+ stacked.addEventListener('change',placeDescription);
  const train=railway(get<HTMLCanvasElement>('#rail'));
  const room=studio(get('#studio')),model=get<HTMLCanvasElement>('#model'),render=workshop(model);
  const note=get('#room-note'),spots=all('[data-object]');
@@ -108,6 +128,7 @@ export function initLandings(){
  function showProject(i:number){
   project=(i+projects.length)%projects.length;
   projects.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===project)));
+  details.forEach((detail,j)=>detail.setAttribute('aria-hidden',String(j!==project)));
   get('#project-name').textContent=projects[project].textContent;
   model.setAttribute('aria-label',['Transmission tower','Branching network','Miniature studio','Voxel city'][project]);
   render(project);
@@ -117,7 +138,7 @@ export function initLandings(){
  projects.forEach((b,i)=>b.onclick=()=>{
   showProject(i);
   if(matchMedia('(max-width: 850px), (max-width: 1024px) and (max-height: 520px)').matches){
-   get('[data-place="projects"]').scrollIntoView({block:'center',behavior:quiet()?'instant':'smooth'})
+   projectView.scrollIntoView({block:'nearest',behavior:quiet()?'instant':'smooth'})
   }
  });
  all('[data-step]').forEach(b=>b.onclick=()=>showProject(project+Number(b.dataset.step)));
@@ -132,9 +153,11 @@ export function initLandings(){
  });
  const sheets=all('.book article'),turn=all('[data-page]');
  turn.forEach(b=>b.onclick=()=>{
+  const focused=document.activeElement===b;
   page=Math.min(sheets.length-1,Math.max(0,page+Number(b.dataset.page)));
   sheets.forEach((s,i)=>s.hidden=i!==page);
   turn[0].disabled=!page;turn[1].disabled=page===sheets.length-1;
+  if(focused&&b.disabled)book.focus({preventScroll:true});
   get('#folio').textContent=(page+1)+' / '+sheets.length;
  });
  // Only a deliberate horizontal stroke turns a page. Keep vertical scrolling native.

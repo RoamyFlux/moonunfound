@@ -1,16 +1,19 @@
 // A looping night ride. Layers repeat at different speeds to create depth.
 export function railway(canvas:HTMLCanvasElement){
  const c=canvas.getContext('2d')!,button=document.querySelector<HTMLButtonElement>('#ride')!;
+ const ink=document.querySelector<HTMLCanvasElement>('#rail-ink')!;
  const slider=document.querySelector<HTMLInputElement>('#track')!;
  let distance=0,active=false,run=true,frame=0,last=0;
  const random=(i:number)=>Math.abs(Math.sin(i*7397.4)*871.42)%1;
  function rect(x:number,y:number,w:number,h:number,color:string){c.fillStyle=color;c.fillRect(x,y,w,h)}
  function draw(){
   const sky=c.createLinearGradient(0,0,0,460);
-  sky.addColorStop(0,'#070d2a');sky.addColorStop(.48,'#254885');sky.addColorStop(.85,'#c485ac');sky.addColorStop(1,'#ffce99');
+  sky.addColorStop(0,'#081326');sky.addColorStop(.48,'#284663');sky.addColorStop(.85,'#a77989');sky.addColorStop(1,'#ffce99');
   c.fillStyle=sky;c.fillRect(0,0,960,640);
   for(let i=1;i<165;i++)rect(random(i)*960,random(i+180)*290,2,2,'#d5eaffbb');
   c.shadowBlur=48;c.shadowColor='#c9ffff';c.fillStyle='#fff6dc';c.beginPath();c.arc(685,141,53,0,7);c.fill();c.shadowBlur=0;
+  // The visitor's drawing remains in the distant sky behind the passing wires.
+  if(!ink.hidden)c.drawImage(ink,203+22*Math.cos(distance*2*Math.PI),49,216,126);
   for(let l=0;l<3;l++){
    c.beginPath();c.moveTo(0,475);
    for(let i=0;i<=962;i+=2){
@@ -18,7 +21,7 @@ export function railway(canvas:HTMLCanvasElement){
     const y=294+l*51-64*Math.cos(a+l)-20*Math.sin(3*a)-9*Math.sin(7*a+l)-3*Math.sin(47*a);
     c.lineTo(i,y)
    }
-   c.lineTo(962,480);c.fillStyle=['#364781','#203666','#122448'][l];c.fill()
+   c.lineTo(962,480);c.fillStyle=['#394869','#253853','#13263f'][l];c.fill()
   }
   rect(0,444,960,196,'#101932');
   for(let i=0;i<145;i++){

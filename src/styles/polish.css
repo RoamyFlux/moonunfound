@@ -5,6 +5,8 @@
   padding:0 4px;border:0;background:none;cursor:pointer;color:#b3cecf;font:12px var(--mono)
 }
 #route-action span{display:flex;align-items:center;gap:5px}
+#route-action small{font:inherit;color:var(--muted)}
+#route-action small:empty{display:none}
 #route-action b{font-weight:400;white-space:nowrap}
 #route-action i{width:5px;aspect-ratio:1;box-shadow:inset 0 0 0 1px #708699}
 #route-action .lit{box-shadow:none;background:#84dad8}

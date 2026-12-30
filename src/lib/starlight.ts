@@ -1,4 +1,4 @@
-// Project the visitor's ink onto two skies. Fit even a tiny doodle to the frame.
+// Project the visitor's ink onto the home, studio and train skies. Fit even a tiny doodle to the frame.
 type Stroke={ink:string,points:[number,number][]};
 export function projectInk(strokes:Stroke[]){
  const skies=document.querySelectorAll<HTMLCanvasElement>('.handwritten-sky');

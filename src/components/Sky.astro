@@ -40,12 +40,14 @@
     if (compact.matches || desktopReady) return;
     desktopReady = true;
     starTide(document.querySelector<HTMLCanvasElement>('#tide')!);
-    aurora(document.querySelector<HTMLCanvasElement>('#aurora')!);
     requestAnimationFrame(()=>{
       horizon(document.querySelector<HTMLCanvasElement>('#horizon')!);
       galaxy(document.querySelector<HTMLCanvasElement>('#galaxy')!);
     });
   }
+  // The ribbon is rasterized once for each layout, then drifts as one layer.
+  const veil = document.querySelector<HTMLCanvasElement>('#aurora')!;
+  aurora(veil, compact.matches);
   prepareDesktop();
   // Paint the dense dust once. Only the composited layer moves with the pointer.
   const dust = document.querySelector<HTMLCanvasElement>('#dust')!;
@@ -77,27 +79,31 @@
   }
   compact.addEventListener('change', () => {
     dust.style.transform = '';
+    aurora(veil, compact.matches);
     prepareDesktop();
     paint();
   });
   new ResizeObserver(paint).observe(dust);
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const toggle = document.querySelector<HTMLButtonElement>('#motion')!;
-  let pause = motion.matches;
-  try { pause ||= localStorage.getItem('sky-paused')==='true' } catch {}
+  let manualPause = false;
+  let pause = false;
+  try { manualPause = localStorage.getItem('sky-paused')==='true' } catch {}
   function sync(){
+    pause = motion.matches || manualPause;
+    toggle.disabled = motion.matches;
+    toggle.textContent = motion.matches ? 'Reduced by system' : 'Motion';
     document.body.classList.toggle('paused',pause);
     toggle.setAttribute('aria-pressed',String(!pause));
-    toggle.textContent = 'Motion';
     dust.style.transform='';
   }
   sync();
   toggle.onclick=()=>{
-    pause=!pause;
+    manualPause=!manualPause;
     sync();
-    try { localStorage.setItem('sky-paused',String(pause)) } catch {}
+    try { localStorage.setItem('sky-paused',String(manualPause)) } catch {}
   };
-  motion.onchange=()=>{pause=motion.matches;sync()};
+  motion.addEventListener('change',sync);
   window.addEventListener('pointermove',e=>{
     if(!compact.matches && !pause && e.pointerType==='mouse') dust.style.transform='translate('+(e.clientX/innerWidth-.5)*-20+'px,'+(e.clientY/innerHeight-.5)*-16+'px)';
   });

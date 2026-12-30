@@ -177,7 +177,8 @@ export function initJourney(nodes:HTMLAnchorElement[],expand:()=>void,navigate:(
   function updateRoute(){
     const missing=ids.find(id=>!visited.has(id));
     const name=missing==='now'?'Horizon':missing?missing[0].toUpperCase()+missing.slice(1):'';
-    const label=missing?visited.size+'/'+ids.length+' · '+name+' →':ended?'Replay ending':'Watch ending';
+    routeAction.querySelector('small')!.textContent=missing?visited.size+'/'+ids.length:'';
+    const label=missing?name+' →':ended?'Replay ending':'Watch ending';
     routeAction.querySelector('b')!.textContent=label;
     routeAction.title=missing?'Visit '+name+' to continue your constellation':label;
     routeAction.setAttribute('aria-label',missing?visited.size+' of '+ids.length+' worlds visited. Continue to '+name:label);

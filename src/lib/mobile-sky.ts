@@ -30,7 +30,7 @@ export function mobileSky(canvas: HTMLCanvasElement) {
   c.globalAlpha = 1;
   const peak = Math.floor(w * .84);
   seed = 42;
-  for (const [layer,color] of ['#253852','#14263d','#091523'].entries()) {
+  for (const [layer,color] of ['#304565','#1b2c4d','#0b152a'].entries()) {
     c.fillStyle = color;
     for (let x = 0; x < w; x++) {
       const t = x / w;
@@ -38,6 +38,12 @@ export function mobileSky(canvas: HTMLCanvasElement) {
       const height = depth * (.61 - layer*.2 + Math.abs(t-.48)*.67 + ripple);
       const y = h - Math.round(height + random()*.75);
       c.fillRect(x, y, 1, h-y);
+      // The far ridge picks up a broken line of reflected light.
+      if (layer === 0 && ripple > -.03) {
+        c.fillStyle = '#87cbd74d';
+        c.fillRect(x, y, 1, 1);
+        c.fillStyle = color;
+      }
       if (layer === 1 && x === peak) {
         c.fillStyle = '#617f99';
         c.fillRect(x,y-10,1,10);

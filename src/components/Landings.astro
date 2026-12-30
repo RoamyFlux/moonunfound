@@ -7,12 +7,12 @@ const pages = entry.split('---').slice(2).join('---').trim().split(/\n\s*\n/);
     <canvas class="traces" hidden width="960" height="640" aria-label="A constellation drawn from Roamy’s interests"></canvas>
     <div class="interactive">
       <div class="studio">
-        <canvas id="studio" width="240" height="160" aria-label="Roamy’s attic desk overlooking the rooftops at dusk"></canvas>
+        <canvas id="studio" width="240" height="160" aria-label="Roamy’s studio overlooking a moonlit bay and the last train on the shore"></canvas>
         <canvas class="handwritten-sky" width="360" height="210" aria-hidden="true" hidden></canvas>
         <div class="beacon" aria-hidden="true"></div>
         {(['Code','Drawing','Skate','Rain','Desk lamp','Pixel','Coffee mug','Cybersecurity','Telecommunications'] as const).map((name,i)=>{
-          const [x,y]=[[54,75],[152,130],[18,72],[164,19],[191,78],[164,79],[26,122],[105,114],[200,41]][i];
-          return <button class="spot" data-object={i} style={`left:${x/2.4}%;top:${y/1.6}%`} aria-label={name} title={name}></button>
+          const [x,y]=[[57,87],[152,130],[18,72],[173,24],[191,84],[156,89],[26,130],[108,110],[200,41]][i];
+          return <button class="spot" data-object={i} style={`left:${x/2.4}%;top:${y/1.6}%`} aria-label={name} data-label={name}></button>
         })}
       </div>
       <p class="scene-note" id="room-note" role="status"></p>
@@ -39,12 +39,13 @@ const pages = entry.split('---').slice(2).join('---').trim().split(/\n\s*\n/);
     <a href="#home" id="see-sky" data-scene-link="home" hidden>See it in orbit ↗</a>
   </div>
   <div class="destination" data-place="journal" hidden>
-    <div class="book" aria-label="Swipe sideways or use the arrows to turn pages" role="group">
-      {pages.map((page,i)=><article hidden={i!==0}><small>moonunfound　/　A new beginning</small><p>{page}</p><i>✦</i></article>)}
+    <div class="book" tabindex="0" aria-label="Swipe or use the left and right arrow keys to turn pages" role="group">
+      {pages.map((page,i)=><article hidden={i!==0}><small>moonunfound　/　A new beginning</small><p>{page}</p><i aria-hidden="true">{pages.map((_,j)=><span class:list={{current:i===j}}>{i===j?"✦":"·"}</span>)}</i></article>)}
     </div>
     <div class="tools"><button data-page="-1" aria-label="Previous page" disabled>←</button><span id="folio" aria-live="polite">1 / {pages.length}</span><button data-page="1" aria-label="Next page">→</button></div>
   </div>
   <div class="destination" data-place="now" hidden>
+    <canvas id="rail-ink" class="handwritten-sky" width="360" height="210" aria-hidden="true" hidden></canvas>
     <canvas id="rail" width="960" height="640" aria-label="Night train window looking out over mountains, rice fields and a passing town"></canvas>
     <div class="tools"><button id="ride">Stop train</button><label>Journey <input type="range" id="track" min="0" max="1000" value="0" aria-label="Position along the railway"/></label></div>
   </div>

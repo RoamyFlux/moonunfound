@@ -98,11 +98,21 @@ void main(){
   float light=.19+.105*bounce+1.03*direct;
   float tone=(.19+albedo*.67)*light+dither;
   int shade=int(clamp(floor(tone*6.),0.,5.));
-  if(worldId==1.&&abs(-p.y-.08*sin(5.*p.x)-.4)<.055)shade=max(0,shade-1);
+  float valley=-p.y-.11*sin(5.*p.x)-.32-(b-.5)*.15;
+  if(worldId==1.&&valley>0.&&valley<.11)shade=max(0,shade-1);
+  if(worldId==0.&&abs(-p.y+.15*sin(5.*p.x)-.36)<.045&&a>.38)shade=min(5,shade+1);
+  if(worldId==2.&&abs(-p.y+.48+.06*a)<.028)shade=min(5,shade+1);
   vec3 color=inks[shade]*mix(vec3(.66,.78,1.07),vec3(1.12,1.,.87),direct);
+  // Copper city lights, luminous rivers and the rose line of the horizon.
+  if(worldId==1.&&valley<0.&&valley>-.042&&b>.43)color+=vec3(.72,.29,.085)*(1.-direct);
+  if(worldId==3.&&abs(p.y+.22*sin(6.*p.x+2.*a))<.028)color+=vec3(.07,.46,.31)*(1.-direct);
+  if(worldId==4.&&abs(length(vec2(p.x+.42,p.y-.35))-.24)<.034&&p.z>0.)color+=vec3(.14,.16,.20);
+  if(worldId==5.&&abs(-p.y+.19+.12*(a-.5))<.028)color+=vec3(.42,.09,.09)*(1.-direct);
   // Cool reflected light on the night limb and a narrow golden atmosphere at sunrise.
   float limb=smoothstep(.43,.97,rim);
-  color+=vec3(.05,.16,.26)*bounce*limb;
+  // A soft violet sky reflection follows the unlit edge of the sphere.
+  float moonlight=smoothstep(.25,.92,rim)*(1.-direct);
+  color+=mix(vec3(.10,.065,.24),vec3(.055,.27,.32),bounce)*moonlight;
   color+=vec3(1.,.68,.33)*limb*smoothstep(-.22,.69,sun)*(1.-.78*shadow);
   if(worldId==0.||worldId==3.){
     float glint=pow(max(0.,dot(n,normalize(sunDir+view))),48.);
@@ -215,11 +225,11 @@ export function createVoyage(nodes:HTMLAnchorElement[],map:HTMLElement){
     }
     dirty=false;
   }
-  function restore(){
+  function restore(finishTravel=true){
     const prev=trip;trip=undefined;
     document.body.classList.remove('in-flight','departing-planet');
     canvas.style.opacity='';
-    if(prev&&!prev.committed)prev.commit();
+    if(finishTravel && prev && !prev.committed) prev.commit();
     dirty=true;
   }
   function sync(){
@@ -295,7 +305,8 @@ export function createVoyage(nodes:HTMLAnchorElement[],map:HTMLElement){
   canvas.addEventListener('webglcontextlost',()=>{failed=true;sync()});
   sync();
   return {
-    stop(){if(trip){restore();sync()}},
+    // A new destination or Escape supersedes a pending navigation.
+    stop(){if(trip){restore(false);sync()}},
     fly(index:number,reverse:boolean,commit:()=>void){
       if(trip||stopped()||!map.offsetWidth)return false;
       const r=bodies[index].dot.getBoundingClientRect();

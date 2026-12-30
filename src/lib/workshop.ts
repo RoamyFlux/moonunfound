@@ -43,11 +43,19 @@ export function workshop(canvas:HTMLCanvasElement){
    const l=Math.sqrt(250**2-i*i);
    path([[i,0,-l],[i,0,l]]);path([[-l,0,i],[l,0,i]])
   }
-  c.strokeStyle=color;c.lineWidth=2;
-  for(const r of [254,265,300]){
+  c.strokeStyle=color+'a0';c.lineWidth=2;
+  for(const r of [254,300]){
    c.setLineDash(r===300?[2,12]:[]);
    c.beginPath();c.ellipse(480,510,r,r*.34,0,0,Math.PI*2);c.stroke()
   }
+  // The four marks around the model follow the turntable angle.
+  for(let i=0;i<4;i++){
+    const a=angle+i*Math.PI/2;
+    c.fillStyle=i===index?color:'#677890';
+    const size=i===index?10:5;
+    c.fillRect(480+300*Math.cos(a)-size/2,510+102*Math.sin(a)-size/2,size,size);
+  }
+  c.strokeStyle=color;
   c.setLineDash([]);c.fillStyle='#091b31ed';c.shadowColor=color;c.shadowBlur=2;
   if(index===0){
    const levels=[[0,94],[94,57],[178,30],[243,30],[322,24],[400,5]];

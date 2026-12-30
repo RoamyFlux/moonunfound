@@ -44,9 +44,9 @@ export function galaxy(canvas:HTMLCanvasElement){
 // Small planet sprites. Each row goes from the ink outline to the sunlit edge.
 const inks=[
  ['#152143','#234475','#2684a2','#5bc7d2','#bcf2e8','#fff6df'],
- ['#302039','#704053','#b7614e','#e9965b','#ffcf80','#fff2d5'],
- ['#191935','#38345f','#595594','#9189c8','#cdc4fa','#ffeedc'],
- ['#102433','#19434c','#27796d','#66b79a','#c9e99b','#fff6df'],
+ ['#191c37','#584058','#a66456','#de946c','#ffd59a','#fff3d9'],
+ ['#171935','#333263','#60549d','#9b91dd','#d8cbff','#fff2de'],
+ ['#102438','#174b58','#248779','#66c6a4','#c1f2c9','#fff6dc'],
  ['#182737','#3c5266','#718494','#abb5bc','#e6dfd7','#fff5d4'],
  ['#2a1b39','#682f57','#af5166','#ef8278','#ffc09b','#fff3d8']
 ];
@@ -116,7 +116,17 @@ export function planets(){
     const tone=(.19+albedo*.67)*(.19+.105*bounce+1.03*t);
     shade=Math.floor((tone+(2*((k+j)%2)+j%2-1.5)*.019)*6);
     temperature=t>.55?2:t<.17?0:1;
-    if(i===1&&Math.abs(v-.08*Math.sin(5*u)-.4)<.055)shade=Math.max(0,shade-1);
+    // Each surface has a landmark, echoed in the rotating material.
+    if(i===0 && Math.abs(v+.15*Math.sin(5*u)-.36)<.045 && a>.38)shade++;
+    if(i===1){
+     const ridge=v-.11*Math.sin(5*u)-.32-(b-.5)*.15;
+     if(ridge>0&&ridge<.11)shade=Math.max(0,shade-1);
+     if(ridge<0&&ridge>-.042&&b>.43)shade=Math.max(shade,3);
+    }
+    if(i===2 && Math.abs(v+.48+.06*a)<.028)shade++;
+    if(i===3 && Math.abs(v-.22*Math.sin(6*u+2*a))<.028)shade=Math.max(3,shade);
+    if(i===4 && Math.abs(Math.hypot(u+.42,v+.35)-.24)<.034)shade++;
+    if(i===5 && Math.abs(v+.19+.12*(a-.5))<.028)shade=Math.max(3,shade);
     if((i===0||i===3)&&albedo<.4&&sun+z>Math.sqrt(2+2*lz)*.97)shade+=2;
     if(z<.24)shade=shadow?2:sun>.12?5:bounce>.5?2:1;
     else if(z<.41&&sun>.38&&!shadow)shade++;
@@ -150,31 +160,41 @@ export function planets(){
 }
 
 // Paint once at a low resolution. The CSS drifts the whole veil, not each ray.
-export function aurora(canvas:HTMLCanvasElement){
- const w=640,h=360;
- canvas.width=w;canvas.height=h;
- const c=canvas.getContext('2d')!;
- c.globalCompositeOperation='lighter';
- for(let layer=0;layer<2;layer++){
-  for(let x=0;x<w;x++){
-   const u=x/w,t=u*9+layer*2.3;
-   const folds=clouds(u*6,13+layer,4)-.5;
-   const arc=.88-.68*u+.12*Math.sin(t-3)+.05*Math.cos(t*1.6)+folds*.17+layer*.13;
-   const y=Math.round(arc*h);
-   const rays=.52+.27*noise(x*.18,28)+.21*noise(x*2,37);
-   const light=(.54+.46*Math.sin(t*1.8+2))*rays;
-   const length=Math.round(h*(.32+.17*Math.sin(t)+.09*folds));
-   const paint=c.createLinearGradient(0,y-length,0,y+30);
-   paint.addColorStop(0,'#5043b000');
-   paint.addColorStop(.43,'#755cef32');
-   paint.addColorStop(.72,layer?'#b691f847':'#459cdd55');
-   paint.addColorStop(.86,layer?'#d396ff33':'#72f6e562');
-   paint.addColorStop(1,'#447cd000');
-   c.globalAlpha=light*(layer ? .54 : .82);
-   c.fillStyle=paint;
-   c.fillRect(x,y-length,1,length+30);
+export function aurora(canvas:HTMLCanvasElement, compact=false){
+  const w=canvas.width=compact?420:960;
+  const h=canvas.height=compact?260:540;
+  const c=canvas.getContext('2d')!;
+  c.globalCompositeOperation='lighter';
+  // Two curtains share a horizon, with a different sweep for the pocket sky.
+  for(let layer=0;layer<2;layer++){
+    const violet=layer===1;
+    for(let x=0;x<w;x++){
+      const u=x/w;
+      const fold=clouds(u*5,13+layer,4)-.5;
+      const arc=compact
+        ? .66-.21*u+.1*Math.sin(7*u+layer*2)+.08*layer
+        : .91-.64*u+.095*Math.sin(10*u+layer*2)+.11*layer;
+      const y=(arc+.055*fold+.014*Math.sin(u*31+layer))*h;
+      const length=(.32+.085*Math.sin(15*u)+.13*fold)*h;
+      const beam=.56+.31*noise(x*.16,28)+.13*noise(x*2,37);
+      const intensity=.56+.32*Math.sin(u*15+layer*3)+.12*Math.sin(u*33);
+      const light=c.createLinearGradient(0,y-length,0,y+length*.22);
+      light.addColorStop(0,'#6965ee00');
+      light.addColorStop(.4,'#7c77ed24');
+      light.addColorStop(.72,violet?'#bb84fc67':'#5acced65');
+      light.addColorStop(.805,violet?'#ebbcff94':'#96ffebae');
+      light.addColorStop(.84,violet?'#b68dff51':'#65c3ed68');
+      light.addColorStop(1,'#5366db00');
+      c.globalAlpha=intensity*beam*(violet ? .68 : 1);
+      c.fillStyle=light;
+      c.fillRect(x,y-length,1,length*1.22);
+      // Tiny points of light drifting off the bright edge.
+      if(noise(x*7,51+layer)>.946){
+        c.fillStyle=violet?'#ffe0f9':'#bdfff7';
+        c.fillRect(x,Math.round(y+(noise(x,44)-.4)*length*.68),1,1);
+      }
+    }
   }
- }
 }
 
 // Atmospheric scattering and cloud banks on the night side of a nearby planet.

@@ -1,5 +1,6 @@
 ---
 import mark from '../../public/brand/essential-on-dark.svg?raw';
+import WorldSprite from '../components/WorldSprite.astro';
 import Journey from '../components/Journey.astro';
 import Relay from '../components/Relay.astro';
 import Pixel from '../components/Pixel.astro';
@@ -36,7 +37,7 @@ const projects = [
       <section class="scene-panel" id="home" data-scene="home" tabindex="-1" aria-labelledby="title-home">
         <p class="eyebrow"><span class="light-dot"></span> Systems engineering · Mexico</p>
         <div class="greeting"><h1 id="title-home" class="intro-title"><span class="hello">Hi, I’m </span><Roamy /></h1><Pixel /><canvas class="handwritten-sky" width="360" height="210" aria-hidden="true" hidden></canvas></div>
-        <p class="intro-copy">I build sites, sketch in Krita and make little worlds in Godot.</p>
+        <p class="intro-copy">I build websites, sketch in Krita, and make little worlds in Godot.</p>
         <button type="button" class="coffee-line">
           <svg width="25" height="25" viewBox="0 0 24 24" aria-hidden="true" shape-rendering="crispEdges">
             <path class="steam" d="M7 8V5h2V2h1v4H8v2zm5 0V6h2V3h1v4h-2v1z" fill="#c4d6db" />
@@ -53,9 +54,9 @@ const projects = [
       </section>
 
       <section class="scene-panel" id="about" data-scene="about" tabindex="-1" aria-labelledby="title-about">
-        <p class="eyebrow"><span class="light-dot"></span> About</p>
+        <p class="eyebrow"><WorldSprite world="about" /> About</p>
         <h2 id="title-about" class="scene-title">Behind<br /><em>moonunfound.</em></h2>
-        <p class="intro-copy">I’m Roamy, a systems engineering student in Mexico. This is where I bring my code, sketches, and little game worlds together.</p>
+        <p class="intro-copy">I’m Roamy, a systems engineering student in Mexico. Moonunfound is where I keep my code, sketches, and games.</p>
         <p class="subcopy">I can lose an evening tweaking Linux or sketching my OC in Krita. Away from the desk, I skate.</p>
         <div class="study">
           <p>After graduation, I’d like to specialize in cybersecurity and telecommunications.</p>
@@ -74,9 +75,8 @@ const projects = [
       </section>
 
       <section class="scene-panel projects-panel" id="projects" data-scene="projects" tabindex="-1" aria-labelledby="title-projects">
-        <p class="eyebrow"><span class="light-dot"></span> Projects</p>
+        <p class="eyebrow"><WorldSprite world="projects" /> Projects</p>
         <h2 id="title-projects" class="scene-title">In <em>orbit.</em></h2>
-        <p class="subcopy">Choose a project to see its model.</p>
         <div class="project-constellation">
           {projects.map((project,i) => (
             <article class="project-entry">
@@ -87,39 +87,46 @@ const projects = [
                 {i===3 && <><path fill="#ea8f90" d="M1 5h4V2h4v6h2V4h4v11H1z"/><path fill="#ffe399" d="M3 8h1v2H3zm3-4h1v2H6zm6 3h1v2h-1zM6 9h1v2H6z"/></>}
               </svg>
               <div>
-                <div class="project-heading"><h3><button class="pick-project">{project.name}</button></h3><span>{project.category}</span></div>
-                <p>{project.about}</p>
-                <span class="stack-label">{project.stack}</span>
+                <div class="project-heading"><h3><button class="pick-project" aria-controls={`project-detail-${i}`}>{project.name}</button></h3><span>{project.category}</span></div>
               </div>
             </article>
+          ))}
+        </div>
+        <div class="project-details" aria-live="polite" aria-atomic="true">
+          {projects.map((project,i) => (
+            <div id={`project-detail-${i}`}>
+              <strong>{project.name}</strong>
+              <p>{project.about}</p>
+              <span class="stack-label">{project.stack}</span>
+            </div>
           ))}
         </div>
         <a href="https://github.com/RoamyFlux" target="_blank" rel="noopener noreferrer" class="text-link">My GitHub profile ↗</a>
       </section>
 
       <section class="scene-panel" id="archive" data-scene="archive" tabindex="-1" aria-labelledby="title-archive">
-        <p class="eyebrow"><span class="light-dot"></span> Visual archive</p>
+        <p class="eyebrow"><WorldSprite world="archive" /> Visual archive</p>
         <h2 id="title-archive" class="scene-title">Draw a<br /><em>constellation.</em></h2>
-        <p class="intro-copy">Draw something you’d like to see in the night sky.</p>
-        <p class="subcopy">Look for it above my name and outside my studio window. It stays in this tab until you reload. Save a PNG to keep it.</p>
+        <p class="intro-copy">Look for your stars above my name, outside the studio, and on the train to Horizon.</p>
+        <p class="subcopy">Save a PNG before you refresh.</p>
         <a href="#journal" data-scene-link="journal" class="beam-link">Continue to the journal <span aria-hidden="true">↗</span></a>
       </section>
 
       <section class="scene-panel" id="journal" data-scene="journal" tabindex="-1" aria-labelledby="title-journal">
-        <p class="eyebrow"><span class="light-dot"></span> Journal</p>
+        <p class="eyebrow"><WorldSprite world="journal" /> Journal</p>
         <h2 id="title-journal" class="scene-title">Field <em>notes.</em></h2>
-        <p class="intro-copy">A notebook for the things I’m learning.</p>
-        <p class="subcopy">I keep the mistakes in here, too. They’re usually the part I need to look up later.</p>
+        <p class="intro-copy">What I’m learning, including the mistakes.</p>
+        <p class="subcopy">Those are usually the bits I need to look up later.</p>
         <a class="journal-entry" href="/journal/a-new-beginning/">
           <span><small>Introduction</small><strong>A new beginning</strong></span><span aria-hidden="true">↗</span>
         </a>
       </section>
 
       <section class="scene-panel" id="now" data-scene="now" tabindex="-1" aria-labelledby="title-now">
-        <p class="eyebrow"><span class="light-dot"></span> Horizon</p>
+        <p class="eyebrow"><WorldSprite world="now" /> Horizon</p>
         <h2 id="title-now" class="scene-title">One day,<br /><em>Japan.</em></h2>
         <p class="intro-copy">I picture a home by the rice fields, a train into the city, and an evening skate after work.</p>
-        <p class="subcopy">That’s the life I’m working toward. Right now, I’m learning to build sites from scratch and collaborate with friends on GitHub.</p>
+        <p class="subcopy">For now, I’m building websites from scratch and learning Git with friends.</p>
         <div class="horizon-line"><span></span><span></span><span></span><i></i></div>
         <a href="#home" data-scene-link="home" class="beam-link">Return to the beginning <span aria-hidden="true">✦</span></a>
       </section>
@@ -171,7 +178,7 @@ const projects = [
             style={`--x:${world.x}%;--y:${world.y}%`}
             data-hint={world.description}
           >
-            <span class="orbit-dot" aria-hidden="true"><canvas class="surface"></canvas></span>
+            <span class="orbit-dot" aria-hidden="true"><canvas class="surface"></canvas><WorldSprite world={world.id} /></span>
             <span class="orbit-label">{world.name}</span>
           </a>
         ))}
@@ -287,7 +294,11 @@ const projects = [
     }
     function arrive(id:string, options:{history?:boolean;focus?:boolean}){
       const wasExpanded=copy.hidden;
-      if(id===active && !wasExpanded)return;
+      if(id===active && !wasExpanded){
+        if(options.focus) panels[ids.indexOf(id)]?.focus({preventScroll:true});
+        if(options.focus && window.scrollY) window.scrollTo({top:0,behavior:'instant'});
+        return;
+      }
       const signal=id==='about'&&(active==='home'||wasExpanded)?signalFromOrbit():null;
       if(wasExpanded) setExpanded(false);
       active = id;
@@ -307,10 +318,16 @@ const projects = [
       const previousId = ids[(index + ids.length - 1) % ids.length];
       const nextId = ids[(index + 1) % ids.length];
       const sceneName=(key:string)=>nodes[ids.indexOf(key)].querySelector('.orbit-label')!.textContent!;
-      if(previous)previous.setAttribute('aria-label','Previous · '+sceneName(previousId));
-      if(next)next.setAttribute('aria-label','Next · '+sceneName(nextId));
-      if (previous) { previous.href = '#' + previousId; previous.dataset.sceneLink = previousId; }
-      if (next) { next.href = '#' + nextId; next.dataset.sceneLink = nextId; }
+      function setStep(link: HTMLAnchorElement | null, key: string, direction: string) {
+        if (!link) return;
+        const name = sceneName(key);
+        link.href = '#' + key;
+        link.dataset.sceneLink = key;
+        link.querySelector('span:not([aria-hidden])')!.textContent = name;
+        link.setAttribute('aria-label', direction + ' · ' + name);
+      }
+      setStep(previous, previousId, 'Previous');
+      setStep(next, nextId, 'Next');
       document.body.dataset.atmosphere = id;
       land(id);
       journey.visit(id);
@@ -328,7 +345,14 @@ const projects = [
         map.style.setProperty('--bearing', bearing + 'deg');
         map.style.setProperty('--beam-length', Math.hypot(x, y) + '%');
       }
-      if (options.history && location.hash !== '#' + id) history.pushState({ scene: id }, '', '#' + id);
+      // A srcdoc frame has no writable page URL. Keep its navigation in memory.
+      if (options.history && location.protocol !== 'about:' && location.hash !== '#' + id) {
+        try {
+          history.pushState({scene:id}, '', '#' + id);
+        } catch (error) {
+          if (!(error instanceof DOMException && error.name === 'SecurityError')) throw error;
+        }
+      }
 
       if (options.focus) {
         const panel = panels[index];
@@ -356,7 +380,12 @@ const projects = [
     window.addEventListener('hashchange', readHash);
     const story = document.querySelector<HTMLDialogElement>('#story')!;
     world.querySelector<HTMLButtonElement>('.core')!.onclick=()=>story.showModal();
-    story.onclick=e=>{if(e.target===story) story.close()};
+    // A click in the dialog's padding is still inside the story.
+    story.onclick=e=>{
+      if(e.target!==story)return;
+      const r=story.getBoundingClientRect();
+      if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)story.close();
+    };
     document.addEventListener('keydown',e=>{
       if(document.querySelector("dialog[open]") || e.defaultPrevented || document.querySelector(".sky-settings[open]") || story.open || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
       if(e.key==='Escape'){
@@ -366,7 +395,19 @@ const projects = [
         else if(active!=='home')back.click();
         return;
       }
-      if(e.target instanceof HTMLInputElement)return;
+      if(e.target instanceof HTMLInputElement || e.repeat)return;
+      if(e.key!=='ArrowLeft' && e.key!=='ArrowRight')return;
+      e.preventDefault();
+      const direction=e.key==='ArrowLeft'?-1:1;
+      if(e.target instanceof Element && e.target.closest('.book,[data-page]')){
+        world.querySelector<HTMLButtonElement>('[data-page="'+direction+'"]')?.click();
+        return;
+      }
+      if(e.target instanceof Element && e.target.closest('.pick-project,[data-step]')){
+        world.querySelector<HTMLButtonElement>('[data-step="'+direction+'"]')?.click();
+        if(e.target.closest('.pick-project'))world.querySelector<HTMLButtonElement>('.pick-project[aria-pressed=true]')?.focus({preventScroll:true});
+        return;
+      }
       if(e.key==='ArrowLeft') previous?.click();
       if(e.key==='ArrowRight') next?.click();
     });

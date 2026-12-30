@@ -6,10 +6,10 @@
     </a>
     {Astro.url.pathname==='/' && <button type="button" id="route-action" hidden>
       <span aria-hidden="true">{Array.from({length:6},()=> <i></i>)}</span>
-      <b></b>
+      <small aria-hidden="true"></small><b></b>
     </button>}
     <details class="sky-settings">
-      <summary>
+      <summary title="Sky settings">
         <svg aria-hidden="true" width="17" height="17" viewBox="0 0 18 18" stroke="currentColor" fill="none" stroke-width="1.5">
           <path d="M1 5h3m4 0h9M1 13h9m4 0h3"/><circle cx="6" cy="5" r="2"/><circle cx="12" cy="13" r="2"/>
         </svg>

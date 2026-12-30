@@ -44,7 +44,8 @@ export function initPixel(cat:HTMLButtonElement){
     const px=from.x*(1-u)+x*u;
     const py=Math.max(scrollY+48,from.y*(1-u)+y*u-arc*Math.min(105,innerHeight*.12));
     const angle=arc*Math.sign(x-from.x)*14;
-    cat.style.transform='translate('+Math.round(px)+'px,'+Math.round(py)+'px) translate(-50%,-93%) rotate('+angle+'deg)';
+    // Keep the visor and tail on screen even before the next resize event.
+    cat.style.transform='translate(clamp(44px,'+Math.round(px)+'px,100vw - 44px),'+Math.round(py)+'px) translate(-50%,-93%) rotate('+angle+'deg)';
     if(t===1)flying=false;
     if(flying&&now-last>=65){
       last=now;
