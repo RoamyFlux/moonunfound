@@ -36,3 +36,5 @@ Desktop.ini
 # Private keys
 *.pem
 *.key
+# Temporary browser test harness
+/public/phone-proof.html
