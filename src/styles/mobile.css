@@ -1,5 +1,14 @@
 /* The sky reaches the edges. Text and tap targets stay inside the safe area. */
 @media (max-width:850px), (max-width:1024px) and (max-height:520px){
+ body > .sky[aria-hidden]{
+  height:100dvh;
+  background:radial-gradient(ellipse 85% 42% at 90% 105%,#42899855,transparent),
+   radial-gradient(ellipse 80% 32% at 0 95%,#57539838,transparent),
+   linear-gradient(#070c17,#0b1426 63%,#15253c)
+ }
+ body .sky :is(#galaxy,#aurora,#tide,#horizon,.daybreak,.glints){display:none}
+ body .sky #dust{inset:0;width:100%;height:100%;image-rendering:pixelated;opacity:1}
+ body:not([data-atmosphere=home]):not(.immersive) .sky #dust{opacity:.48}
  :root{
    --edge:max(16px,4.8vw,env(safe-area-inset-left),env(safe-area-inset-right));
    --chin:env(safe-area-inset-bottom,0px);
@@ -218,10 +227,7 @@
  .world .project-entry .stack-label{font-size:11px}
  .world .tools{gap:6px}
  #room-note{min-height:2.8em;margin-top:13px}
- body:not(.immersive) .sky .glints{display:none}
- body[data-atmosphere=home]:not(.immersive) .sky #tide{mask-image:linear-gradient(transparent 28%,#000 65%)}
- body[data-atmosphere=home]:not(.immersive) .sky #galaxy{opacity:.17}
- body[data-atmosphere=home]:not(.immersive) .sky #aurora{opacity:.18}
+
 }
 @media(max-width:355px){
  .site-header .header-inner:has(#route-action) .brand{font-size:14px}

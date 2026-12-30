@@ -33,17 +33,26 @@
   initSkyEvents();
   import { aurora, galaxy, horizon, planets, starTide } from '../lib/cosmos';
   planets();
-  starTide(document.querySelector<HTMLCanvasElement>('#tide')!);
-  aurora(document.querySelector<HTMLCanvasElement>('#aurora')!);
-  requestAnimationFrame(()=>{
-    horizon(document.querySelector<HTMLCanvasElement>('#horizon')!);
-    galaxy(document.querySelector<HTMLCanvasElement>('#galaxy')!);
-  });
+  import { mobileSky } from '../lib/mobile-sky';
+  const compact = matchMedia('(max-width:850px), (max-width:1024px) and (max-height:520px)');
+  let desktopReady = false;
+  function prepareDesktop(){
+    if (compact.matches || desktopReady) return;
+    desktopReady = true;
+    starTide(document.querySelector<HTMLCanvasElement>('#tide')!);
+    aurora(document.querySelector<HTMLCanvasElement>('#aurora')!);
+    requestAnimationFrame(()=>{
+      horizon(document.querySelector<HTMLCanvasElement>('#horizon')!);
+      galaxy(document.querySelector<HTMLCanvasElement>('#galaxy')!);
+    });
+  }
+  prepareDesktop();
   // Paint the dense dust once. Only the composited layer moves with the pointer.
   const dust = document.querySelector<HTMLCanvasElement>('#dust')!;
   const ctx = dust.getContext('2d')!;
   function paint() {
-    const ratio = Math.min(devicePixelRatio, innerWidth<=850 ? 1.5 : 2);
+    if (compact.matches) return mobileSky(dust);
+    const ratio = Math.min(devicePixelRatio, 2);
     const w = dust.clientWidth, h = dust.clientHeight;
     dust.width = w * ratio;
     dust.height = h * ratio;
@@ -51,7 +60,7 @@
     let seed = 829;
     const rand = () => (seed = seed * 16807 % 2147483647) / 2147483647;
     const scatter = () => rand()+rand()+rand()+rand()-2;
-    for(let i=0;i<(w<=850?3500:7800);i++) {
+    for(let i=0;i<7800;i++) {
       const x = rand()*w;
       const y = i<1220 ? rand()*h : h*(1.18-1.02*x/w-.077*Math.sin(x/w*8)+scatter()*.19);
       const r = i<1220 ? .2+rand()**5*1.05 : .18+rand()*.54;
@@ -66,6 +75,11 @@
       }
     }
   }
+  compact.addEventListener('change', () => {
+    dust.style.transform = '';
+    prepareDesktop();
+    paint();
+  });
   new ResizeObserver(paint).observe(dust);
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const toggle = document.querySelector<HTMLButtonElement>('#motion')!;
@@ -85,11 +99,6 @@
   };
   motion.onchange=()=>{pause=motion.matches;sync()};
   window.addEventListener('pointermove',e=>{
-    if(!pause && e.pointerType==='mouse') dust.style.transform='translate('+(e.clientX/innerWidth-.5)*-20+'px,'+(e.clientY/innerHeight-.5)*-16+'px)';
+    if(!compact.matches && !pause && e.pointerType==='mouse') dust.style.transform='translate('+(e.clientX/innerWidth-.5)*-20+'px,'+(e.clientY/innerHeight-.5)*-16+'px)';
   });
-</script>
-<script>
- import {valley} from '../lib/valley';
- const landscape=document.querySelector<HTMLCanvasElement>('#valley')!;
- valley(landscape,document.querySelector<HTMLCanvasElement>('#local-train')!);
 </script>
