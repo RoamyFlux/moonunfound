@@ -34,9 +34,9 @@ const projects = [
   <div class="world container" data-world>
     <div class="world-copy" id="world-content">
       <section class="scene-panel" id="home" data-scene="home" tabindex="-1" aria-labelledby="title-home">
-        <p class="eyebrow"><span class="light-dot"></span> Systems engineering student · Mexico</p>
-        <div class="greeting"><h1 id="title-home" class="intro-title">Hi, I’m <Roamy /></h1><Pixel /><canvas class="handwritten-sky" width="360" height="210" aria-hidden="true" hidden></canvas></div>
-        <p class="intro-copy">I make websites, draw in Krita, and build little worlds in Godot.</p>
+        <p class="eyebrow"><span class="light-dot"></span> Systems engineering · Mexico</p>
+        <div class="greeting"><h1 id="title-home" class="intro-title"><span class="hello">Hi, I’m </span><Roamy /></h1><Pixel /><canvas class="handwritten-sky" width="360" height="210" aria-hidden="true" hidden></canvas></div>
+        <p class="intro-copy">I build sites, sketch in Krita and make little worlds in Godot.</p>
         <button type="button" class="coffee-line">
           <svg width="25" height="25" viewBox="0 0 24 24" aria-hidden="true" shape-rendering="crispEdges">
             <path class="steam" d="M7 8V5h2V2h1v4H8v2zm5 0V6h2V3h1v4h-2v1z" fill="#c4d6db" />
@@ -44,11 +44,11 @@ const projects = [
             <path fill="#f6d297" d="M3 10h12v8H5v-1H3zM2 21h17v1H2z"/>
             <path d="M9 12h2v1h-1v2h2v1H9v-1H8v-2h1z" fill="#384458"/>
           </svg>
-          I really, really love coffee.
+          I love coffee. A lot.
         </button>
         <div class="actions">
-          <a href="#about" data-scene-link="about" class="beam-link">Meet me <span aria-hidden="true">→</span></a>
-          <a href="#projects" data-scene-link="projects" class="text-link">View projects</a>
+          <a href="#about" data-scene-link="about" class="beam-link">About me <span aria-hidden="true">↗</span></a>
+          <a href="#projects" data-scene-link="projects" class="text-link">Projects <span aria-hidden="true">↗</span></a>
         </div>
       </section>
 
@@ -75,8 +75,8 @@ const projects = [
 
       <section class="scene-panel projects-panel" id="projects" data-scene="projects" tabindex="-1" aria-labelledby="title-projects">
         <p class="eyebrow"><span class="light-dot"></span> Projects</p>
-        <h2 id="title-projects" class="scene-title">Ideas in <em>orbit.</em></h2>
-        <p class="subcopy">Pick a project, then turn its model around.</p>
+        <h2 id="title-projects" class="scene-title">In <em>orbit.</em></h2>
+        <p class="subcopy">Choose a project to see its model.</p>
         <div class="project-constellation">
           {projects.map((project,i) => (
             <article class="project-entry">
@@ -107,7 +107,7 @@ const projects = [
 
       <section class="scene-panel" id="journal" data-scene="journal" tabindex="-1" aria-labelledby="title-journal">
         <p class="eyebrow"><span class="light-dot"></span> Journal</p>
-        <h2 id="title-journal" class="scene-title">Notes among<br /><em>the stars.</em></h2>
+        <h2 id="title-journal" class="scene-title">Field <em>notes.</em></h2>
         <p class="intro-copy">A notebook for the things I’m learning.</p>
         <p class="subcopy">I keep the mistakes in here, too. They’re usually the part I need to look up later.</p>
         <a class="journal-entry" href="/journal/a-new-beginning/">
@@ -187,14 +187,12 @@ const projects = [
         <span class="planet-tip">Pick a planet</span>
         <button id="tune" hidden type="button" aria-label="Tune lost transmissions"><i></i> FM</button>
         <button id="expand" type="button" aria-pressed="false">Expand sky ↗</button>
-        <span class="map-current"><span class="caption-dot"></span><span id="current-world">Home</span></span>
-        <span class="map-coordinates"><span id="world-count">1 / 6</span></span>
       </div>
     </aside>
 
     <div class="world-bottom">
       <a href="#now" data-scene-link="now" id="previous-world" class="step-link"><span aria-hidden="true">←</span> <span>Previous</span></a>
-      <button type="button" id="return-map" hidden>✧　Star map</button>
+      <button type="button" id="return-map" hidden>Star map</button>
       <div class="world-progress" aria-hidden="true">
         {worlds.map(world => <span data-progress={world.id}></span>)}
       </div>
@@ -218,7 +216,6 @@ const projects = [
     brand.dataset.sceneLink='home';
     const links = [brand,...world.querySelectorAll<HTMLAnchorElement>('[data-scene-link]')];
     const progress = Array.from(world.querySelectorAll<HTMLElement>('[data-progress]'));
-    const current = document.querySelector<HTMLElement>('#current-world');
     const tip = world.querySelector<HTMLElement>('.planet-tip')!;
     function hint(){
       const node=nodes.find(n=>n.matches(':hover,:focus-visible'));
@@ -228,7 +225,6 @@ const projects = [
     for(const node of nodes){
       for(const event of ['pointerenter','pointerleave','focus','blur'])node.addEventListener(event,()=>requestAnimationFrame(hint))
     }
-    const counter = document.querySelector<HTMLElement>('#world-count');
     const map = world.querySelector<HTMLElement>('.celestial-map');
     const previous = document.querySelector<HTMLAnchorElement>('#previous-world');
     const next = document.querySelector<HTMLAnchorElement>('#next-world');
@@ -261,7 +257,7 @@ const projects = [
       land(on?'home':active);
       expand.hidden=!on && active!=='home';
       copy.hidden=on;
-      expand.textContent=on?'← Back to reading':'Expand sky ↗';
+      expand.textContent=on?'← Back':'Expand sky ↗';
       expand.setAttribute('aria-pressed',String(on));
       if(narrow.matches) window.scrollTo({top:0,behavior:'instant'});
     }
@@ -308,10 +304,11 @@ const projects = [
         else node.removeAttribute('aria-current');
       });
       progress.forEach(dot => dot.classList.toggle('is-current', dot.dataset.progress === id));
-      if (current) current.textContent = nodes[index]?.querySelector('.orbit-label')?.textContent || '';
-      if (counter) counter.textContent = `${index + 1} / ${ids.length}`;
       const previousId = ids[(index + ids.length - 1) % ids.length];
       const nextId = ids[(index + 1) % ids.length];
+      const sceneName=(key:string)=>nodes[ids.indexOf(key)].querySelector('.orbit-label')!.textContent!;
+      if(previous)previous.setAttribute('aria-label','Previous · '+sceneName(previousId));
+      if(next)next.setAttribute('aria-label','Next · '+sceneName(nextId));
       if (previous) { previous.href = '#' + previousId; previous.dataset.sceneLink = previousId; }
       if (next) { next.href = '#' + nextId; next.dataset.sceneLink = nextId; }
       document.body.dataset.atmosphere = id;

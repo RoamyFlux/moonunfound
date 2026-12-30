@@ -26,7 +26,7 @@ const pages = entry.split('---').slice(2).join('---').trim().split(/\n\s*\n/);
     <canvas class="traces" hidden width="960" height="640" aria-label="Project constellation"></canvas>
     <div class="interactive">
       <canvas id="model" width="960" height="640" tabindex="0" aria-describedby="rotate-help"></canvas>
-      <p class="scene-note" id="rotate-help">Drag sideways to rotate. You can also use the arrow keys.</p>
+      <p class="scene-note" id="rotate-help">Drag to rotate<span class="keyboard-tip"> or use ← and →</span>.</p>
     </div>
     <div class="tools"><button data-step="-1" aria-label="Previous project">←</button><strong id="project-name" aria-live="polite">CEMSA</strong><button data-step="1" aria-label="Next project">→</button><button data-view="Model">Stars</button></div>
   </div>

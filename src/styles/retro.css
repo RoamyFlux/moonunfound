@@ -8,7 +8,7 @@
 .sky{background:radial-gradient(ellipse at 73% 43%,rgba(var(--glow),.13),transparent 44%),linear-gradient(#090f19 8%,#101e2d 73%,#273548)}
 .sky::before,.guide-orbit-two,.guide-inner,.map-axis,.celestial-map::before,.core-halo::after,.eclipse::after,.map-beam{display:none}
 #galaxy{opacity:.16}
-#dust{opacity:.62}
+#dust{opacity:.45}
 #valley,#local-train,.space-view,.surface{image-rendering:pixelated}
 #valley,#local-train{position:absolute;left:0;bottom:0;width:100%;height:182px}
 #local-train{width:238px;height:16.8px;bottom:50.4px;left:12%;animation:local 42s linear infinite}
@@ -90,13 +90,14 @@ body:not([data-atmosphere=home]) #valley,body:not([data-atmosphere=home]) #local
 [data-atmosphere=home]:not(.immersive) .world{grid-template-rows:1fr;padding-bottom:clamp(75px,11svh,126px)}
 [data-atmosphere=home]:not(.immersive) .observatory{width:min(100%,max(405px,62svh),640px)}
 #home .intro-copy{max-width:37ch;font:400 clamp(17px,1.4vw,21px)/1.55 var(--sans);letter-spacing:-.018em;margin-top:24px}
-.coffee-line{display:flex;gap:10px;align-items:center;margin-top:12px;color:var(--yellow);font:13px/1.6 var(--mono)}
+.coffee-line{display:flex;gap:9px;align-items:center;margin-top:6px;color:#f0ce98;font:13px/1.6 var(--mono);min-height:40px}
 .steam{animation:steam 2.8s steps(4) infinite}
 @keyframes steam{0%{opacity:0;transform:translateY(2px)}42%{opacity:1}100%{opacity:0;transform:translateY(-3px)}}
-#home .beam-link{background:var(--moon);color:var(--void);box-shadow:0 3px #928771;font:600 14px var(--mono);border-radius:4px;gap:22px}
-#home .beam-link:hover{background:var(--cyan);box-shadow:0 3px #467575}
-#home .beam-link:active{transform:translateY(2px);box-shadow:none}
-#home .text-link{font-size:15px;border-color:#65808b;padding:6px 0}
+#home .actions{display:flex;gap:24px;align-items:center}
+#home .actions a{display:inline-flex;align-items:center;gap:8px;min-height:44px;font:14px var(--mono);background:none;box-shadow:none;color:var(--moon);margin:0;padding:0;border:0}
+#home .actions a span{color:var(--cyan);transition:translate .2s}
+#home .actions a:hover{color:var(--cyan)}
+#home .actions a:hover span{translate:2px -2px}
 #home .eyebrow{font-size:11px;letter-spacing:.115em}
 #home .intro-title{font-size:clamp(26px,2.25vw,36px);letter-spacing:-.06em}
 .sky-settings{margin-left:auto;position:relative}
@@ -109,7 +110,7 @@ body:not([data-atmosphere=home]) #valley,body:not([data-atmosphere=home]) #local
  font:13px var(--sans);cursor:pointer;border-radius:4px;padding:12px
 }
 .switches button:hover,.switches #motion:hover,.switches #depth:hover,.switches #weather:hover{background:#1b3142}
-.switches button:after{content:"";width:26px;height:14px;border-radius:8px;background:radial-gradient(circle at 7px,#ccdae0 4px,transparent 5px),#45586a}
+.switches button[aria-pressed]:after{content:"";width:26px;height:14px;border-radius:8px;background:radial-gradient(circle at 7px,#ccdae0 4px,transparent 5px),#45586a}
 .switches button[aria-pressed=true]:after{background:radial-gradient(circle at 19px,#132536 4px,transparent 5px),var(--cyan)}
 .map-heading{display:none}
 .map-caption{gap:16px;margin-top:7px;color:var(--dim);font:12px var(--mono)}
@@ -172,7 +173,7 @@ body:not([data-atmosphere=home]) #valley,body:not([data-atmosphere=home]) #local
  to{transform:translate3d(2%,2%,0) rotate(2deg) scaleY(1.04)}
 }
 #galaxy{opacity:.25}
-.glints{position:absolute;inset:0}
+.glints{position:absolute;inset:0;opacity:.64}
 .glints i{
  position:absolute;display:block;width:var(--size);height:var(--size);color:#b3f2f2;
  filter:drop-shadow(0 0 5px currentColor);
@@ -374,7 +375,7 @@ body:not([data-atmosphere=home]) #valley,body:not([data-atmosphere=home]) #local
  .immersive .celestial-map .orbit-node[data-scene-link=home]{--u:48%;--v:75%;--size:min(6vw,9svh)}
  .immersive .celestial-map .orbit-node[data-scene-link=journal]{--u:63%;--v:16%}
  .immersive .relay{left:31%;bottom:14%}
- .render-planets .celestial-map .orbit-node .orbit-dot{background:none;box-shadow:0 0 36px color-mix(in srgb,var(--mid) 21%,transparent)}
+ .render-planets .celestial-map .orbit-node .orbit-dot{background:none;box-shadow:0 0 24px color-mix(in srgb,var(--mid) 12%,transparent)}
  .render-planets .celestial-map .orbit-node:hover .orbit-dot{box-shadow:0 0 44px color-mix(in srgb,var(--mid) 44%,transparent)}
  .render-planets .celestial-map .orbit-node.is-active .orbit-dot:before{opacity:0}
  .render-planets .celestial-map .orbit-node:hover .orbit-dot:before{opacity:.7}
@@ -433,3 +434,37 @@ html:has(#origin[open]){overflow:hidden}
 .sky-events .cat-stars{width:clamp(94px,12vw,220px);left:24%;top:14%;translate:-50% -50%;filter:drop-shadow(0 0 4px #74aaff)}
 .immersive .cat-stars{left:15%;top:21%}
 @media(max-width:850px){.sky-events .cat-stars{left:73%;top:18%;width:82px}}
+
+/* Keep the sky quiet around the controls. */
+.phone-github,#coffee-relay span{display:none}
+.site-header .header-inner{border:0}
+.header-inner .brand{font-size:18px;gap:6px}
+.header-inner .brand-mark{width:35px;height:35px}
+.site-header .switches{border:1px solid #314052;border-radius:10px;background:#0b1422;box-shadow:0 12px 38px #0005}
+.site-header .switches button{font-size:14px}
+body .world-bottom .step-link,body .world-bottom #return-map{background:none;box-shadow:none;border:0;min-height:44px;font:13px var(--mono)}
+body .world-bottom #return-map{color:var(--cyan)}
+.world .tools button:not(.swatch){background:transparent;border:1px solid #a5bcce38;border-radius:5px;box-shadow:none;font:13px var(--mono);color:#d4dee7}
+.world .tools button:is(:hover,[aria-pressed=true]):not(.swatch){color:var(--cyan);border-color:#83cbc882;background:#77dbdb09}
+.world .scene-panel .scene-title,.world .scene-panel .scene-title em{letter-spacing:-.045em}
+.world .scene-panel .scene-title em{font-size:inherit}
+:is([data-atmosphere=home],.immersive) .world .map-caption #expand{background:none;box-shadow:none;border:0;color:var(--moon);font:13px var(--mono)}
+.world .map-caption #expand:hover{color:var(--cyan)}
+:is([data-atmosphere=home],.immersive) .map-guides .guide-star{display:none}
+body .world .map-caption .planet-tip{opacity:0;transition:opacity .2s}
+.observatory:has(.orbit-node:is(:hover,:focus-visible)) .map-caption .planet-tip{opacity:1}
+body .world .map-caption .planet-tip:after{display:none}
+#home .intro-copy{max-width:33ch;font-size:clamp(17px,1.35vw,20px);color:#cfdae4}
+#home .eyebrow{color:#abbcc9;font-size:11px}
+#home .hello{display:block;font-weight:400;font-size:.8em;letter-spacing:-.04em;margin-bottom:8px}
+body .world .celestial-map .orbit-label{font-family:var(--mono);letter-spacing:0}
+@media(min-width:851px) and (min-height:521px), (min-width:1025px){
+ #home .greeting{width:min(95%,382px,45svh)}
+ #home .actions{margin-top:18px}
+ .site-header #route-action span{display:none}
+ .world .world-copy .scene-title{font-size:clamp(38px,3.6vw,56px)}
+ .world .world-copy .intro-copy{font-size:clamp(17px,1.33vw,20px);line-height:1.55}
+ .world .map-caption #tune{margin-right:9px}
+ .world .map-caption #expand{padding-inline:6px}
+ body .world-bottom{border-top:1px solid #a4c5d81a}
+}

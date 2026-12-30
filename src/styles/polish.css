@@ -21,7 +21,7 @@
   .header-inner:has(#route-action){gap:8px}
   .header-inner:has(#route-action) .brand{font-size:16px}
   .header-inner:has(#route-action) .brand-mark{width:30px}
-  #route-action{font-size:11px}
+  #route-action{font-size:11px;min-height:44px}
 }
 @media(max-width:365px){.header-inner:has(#route-action) .brand>span{display:none}}
 /* Keep the café above the limb, clear of the reading column and navigation. */
@@ -47,13 +47,13 @@ body:is(.cutting,.in-flight) #coffee-relay,body[data-dream] #coffee-relay{visibi
 }
 @media(prefers-reduced-motion:reduce){#coffee-relay.relay{animation:none!important}}
 /* Color stays on the sprites. Give the small lights room to read. */
-:is([data-atmosphere=home],.immersive) #galaxy{opacity:.31}
-:is([data-atmosphere=home],.immersive) #aurora{opacity:.4}
-:is([data-atmosphere=home],.immersive) #tide{opacity:.54}
+:is([data-atmosphere=home],.immersive) #galaxy{opacity:.2}
+:is([data-atmosphere=home],.immersive) #aurora{opacity:.28}
+:is([data-atmosphere=home],.immersive) #tide{opacity:.34}
 .glints i{filter:none;clip-path:polygon(50% 0,63% 36%,100% 50%,63% 63%,50% 100%,36% 63%,0 50%,36% 36%);background:currentColor}
 .celestial-map .orbit-node.charted .orbit-dot::before{opacity:0}
 .celestial-map .orbit-node:is(:hover,:focus-visible) .orbit-dot::before{opacity:.8;border-color:#fada93}
-.celestial-map .orbit-node .orbit-label{background:transparent;color:#d7e4e8;text-shadow:0 2px 2px #060a18,0 0 8px #05081a}
+.celestial-map .orbit-node .orbit-label{background:transparent;color:#c8d4df;text-shadow:0 1px 3px #060a18}
 .celestial-map .orbit-node:is(:hover,:focus-visible,[aria-current]) .orbit-label{color:#ffe2a3}
 .orbit-node.charted .orbit-label:after{opacity:.8;background:#8edfdb;box-shadow:none}
 .celestial-map #trail path{stroke:#94d9df52;stroke-dasharray:1.5 7}
