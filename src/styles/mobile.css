@@ -244,3 +244,29 @@
  .site-header .header-inner:has(#route-action) .brand-mark{width:24px}
  .site-header .header-inner #route-action{font-size:10px}
 }
+
+@media(max-width:850px),(max-width:1024px) and (max-height:520px){
+ #open-worlds span{display:none}
+ .site-header .header-inner .sky-settings summary{justify-content:center}
+ .site-header .header-inner #route-action{gap:7px}
+ .world.is-enhanced .world-bottom{
+  background:#0a1220fa;border:1px solid #a2bdda30;border-radius:14px;
+  bottom:calc(8px + var(--chin));padding:3px 6px;box-shadow:0 6px 20px #0005;
+  margin-bottom:calc(8px + var(--chin))
+ }
+ .world .world-bottom #return-map{gap:6px;padding-inline:12px}
+ .world .world-bottom .step-link{gap:6px}
+}
+@media(max-width:400px){
+ .site-header #route-action small,.world-bottom #return-map svg{display:none}
+ .site-header .header-inner #route-action{font-size:10px;letter-spacing:-.02em}
+ .world .world-bottom #return-map{padding-inline:7px}
+ .world .world-bottom .step-link{gap:3px}
+}
+@media(max-width:355px){
+ .site-header .header-inner:has(#route-action) .brand{font-size:13px}
+ .site-header .header-inner:has(#route-action) .brand-mark{width:22px}
+ .site-header .header-inner:has(#route-action){gap:1px}
+ .site-header .header-inner #route-action.complete b{font-size:0}
+ .site-header .header-inner #route-action.complete b:after{content:'Ending';font:11px var(--mono)}
+}

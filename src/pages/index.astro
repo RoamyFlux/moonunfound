@@ -1,5 +1,6 @@
 ---
 import mark from '../../public/brand/essential-on-dark.svg?raw';
+import WorldIndex from '../components/WorldIndex.astro';
 import WorldSprite from '../components/WorldSprite.astro';
 import Journey from '../components/Journey.astro';
 import Relay from '../components/Relay.astro';
@@ -11,12 +12,12 @@ import Base from '../layouts/Base.astro';
 import '../styles/polish.css';
 
 const worlds = [
-  { id: 'home', name: 'Home', x: 50, y: 9, description: 'Back to the intro' },
-  { id: 'about', name: 'About', x: 16, y: 29, description: 'Meet Roamy' },
-  { id: 'projects', name: 'Projects', x: 84, y: 29, description: 'Project workshop' },
+  { id: 'home', name: 'Home', x: 50, y: 9, description: 'Roamy and the star map' },
+  { id: 'about', name: 'About', x: 16, y: 29, description: 'Visit my studio' },
+  { id: 'projects', name: 'Projects', x: 84, y: 29, description: 'Rotate my builds' },
   { id: 'archive', name: 'Archive', x: 84, y: 72, description: 'Sketch in starlight' },
-  { id: 'journal', name: 'Journal', x: 50, y: 91, description: 'Read my notes' },
-  { id: 'now', name: 'Horizon', x: 16, y: 72, description: 'Where I hope to go' },
+  { id: 'journal', name: 'Journal', x: 50, y: 91, description: 'Open my notebook' },
+  { id: 'now', name: 'Horizon', x: 16, y: 72, description: 'Take the night train' },
 ];
 const projects = [
   { name: 'CEMSA', category: 'Web development', about: 'A digital identity for an electrical construction company.', stack: 'Astro · TypeScript · Three.js' },
@@ -33,6 +34,7 @@ const projects = [
     <button type="button" autofocus>Skip intro ↗</button>
   </dialog>
   <div class="world container" data-world>
+    <WorldIndex worlds={worlds} />
     <div class="world-copy" id="world-content">
       <section class="scene-panel" id="home" data-scene="home" tabindex="-1" aria-labelledby="title-home">
         <p class="eyebrow"><span class="light-dot"></span> Systems engineering · Mexico</p>
@@ -199,7 +201,11 @@ const projects = [
 
     <div class="world-bottom">
       <a href="#now" data-scene-link="now" id="previous-world" class="step-link"><span aria-hidden="true">←</span> <span>Previous</span></a>
-      <button type="button" id="return-map" hidden>Star map</button>
+      <button type="button" id="return-map" hidden>
+        <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" aria-hidden="true">
+          <circle cx="10" cy="10" r="4"/><ellipse cx="10" cy="10" rx="9" ry="3" transform="rotate(-32 10 10)"/><path d="M4 2v4M2 4h4"/>
+        </svg>Star map
+      </button>
       <div class="world-progress" aria-hidden="true">
         {worlds.map(world => <span data-progress={world.id}></span>)}
       </div>
@@ -209,6 +215,7 @@ const projects = [
 </Base>
 
 <script>
+  import { initWorldIndex } from '../lib/world-index';
   import { initJourney } from '../lib/journey';
   import { initOrigin } from '../lib/origin';
   import { signalFromOrbit } from '../lib/starlight';
@@ -258,6 +265,7 @@ const projects = [
     const back = document.querySelector<HTMLButtonElement>('#return-map')!;
     const expand = document.querySelector<HTMLButtonElement>('#expand')!;
     const copy = document.querySelector<HTMLElement>('.world-copy')!;
+    const indexDialog=initWorldIndex(nodes);
     const journey=initJourney(nodes,()=>setExpanded(true),id=>choose(id,{history:true,focus:true}));
     function setExpanded(on:boolean){
       document.body.classList.toggle('immersive',on);
@@ -369,9 +377,11 @@ const projects = [
       const id = link.dataset.sceneLink || '';
       if (!ids.includes(id)) return;
       event.preventDefault();
+      if(indexDialog.open) indexDialog.close();
       choose(id, { history: true, focus: true });
     }));
     function readHash() {
+      if(indexDialog.open) indexDialog.close();
       const id = location.hash.slice(1);
       if (ids.includes(id)) choose(id);
       else if (!id) choose('home');

@@ -1,0 +1,68 @@
+---
+interface Props {
+  worlds: {id:string; name:string; description:string}[];
+}
+const {worlds}=Astro.props;
+---
+<dialog id="world-index" aria-labelledby="world-index-title">
+  <header>
+    <h2 id="world-index-title">Worlds</h2>
+    <span id="index-count"></span>
+    <form method="dialog"><button aria-label="Close worlds">×</button></form>
+  </header>
+  <nav aria-label="Jump to a world">
+    {worlds.map(world=>(
+      <a href={`#${world.id}`} data-scene-link={world.id}>
+        <canvas width="144" height="72" aria-hidden="true"></canvas>
+        <span>{world.name}<small>{world.description}</small></span>
+        <i aria-hidden="true"></i>
+      </a>
+    ))}
+  </nav>
+</dialog>
+<style>
+  :global(html:has(#world-index[open])){overflow:hidden}
+  dialog{
+    margin:auto;padding:0 12px 12px;width:min(440px,94vw);max-width:none;
+    max-height:calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    border:1px solid #43556b;border-radius:16px;color:var(--moon);
+    background:radial-gradient(ellipse at 0 0,#192c40,transparent 60%),#0b1322;
+    box-shadow:0 24px 80px #02040c99;overscroll-behavior:contain;
+  }
+  dialog::backdrop{background:#020714ba;backdrop-filter:blur(6px)}
+  header{display:flex;align-items:center;gap:12px;padding:8px 0 8px 12px;border-bottom:1px solid #aecfea20}
+  h2{font:600 20px var(--sans);letter-spacing:-.035em}
+  #index-count,small{font:12px/1.45 var(--mono);color:#acbfce}
+  form{margin-left:auto}
+  button{width:44px;height:44px;border:0;border-radius:50%;background:none;color:var(--muted);font:24px var(--sans);cursor:pointer}
+  button:hover{color:white;background:#abcfff0d}
+  nav{display:grid;gap:2px;margin-top:8px}
+  a{display:grid;grid-template-columns:64px 1fr 18px;align-items:center;gap:12px;
+    padding:10px 12px 10px 4px;min-height:61px;border-radius:9px;font:500 16px var(--sans)}
+  canvas{width:64px;height:32px;image-rendering:pixelated;transition:transform .24s}
+  small{display:block;margin-top:3px}
+  a[aria-current]{color:var(--cyan);background:#86e7ef0d}
+  a:is(:hover,:focus-visible){background:#b9ddff15}
+  a:focus-visible,button:focus-visible{outline-offset:-2px}
+  a:is(:hover,:focus-visible) canvas{transform:translateY(-2px) scale(1.09)}
+  i{justify-self:center;width:6px;height:6px;border:1px solid #607388;rotate:45deg}
+  .seen i{background:#8bdedb;border-color:transparent}
+  a[aria-current] i{width:14px;height:14px;background:var(--yellow);rotate:0deg;clip-path:polygon(50% 0,62% 37%,100% 50%,62% 63%,50% 100%,38% 63%,0 50%,38% 37%)}
+  @media(max-width:570px){
+    dialog{margin:auto auto max(10px,env(safe-area-inset-bottom));width:calc(100vw - 16px);padding-inline:8px}
+    a{gap:6px;padding-block:8px;min-height:56px}
+    small{font-size:11px}
+  }
+  @media(min-width:540px) and (max-height:540px){
+    dialog{width:min(720px,96vw);padding-bottom:8px;margin:auto}
+    nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+    header{padding-block:0}
+    a{grid-template-columns:48px 1fr 12px;gap:6px;font-size:14px;min-height:50px;padding-block:5px}
+    small{font-size:10px}
+    canvas{width:48px;height:24px}
+  }
+  @media(prefers-reduced-motion:no-preference){
+    dialog[open]{animation:open-index .23s ease-out}
+    @keyframes open-index{from{opacity:0;translate:0 14px}}
+  }
+</style>

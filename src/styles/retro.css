@@ -585,3 +585,30 @@ body[data-atmosphere=now]{--chapter:#ffb6ae}
 @media(prefers-reduced-motion:reduce){
  .orbit-dot .world-sprite{animation:none;transition:none}
 }
+
+/* Direct navigation stays separate from the guided journey. */
+#open-worlds{
+ display:inline-flex;align-items:center;justify-content:center;gap:9px;flex:none;
+ border:0;background:none;padding:0 6px;min-height:44px;min-width:44px;
+ font:13px var(--mono);color:var(--moon);cursor:pointer
+}
+#open-worlds svg{color:var(--chapter,var(--cyan))}
+#open-worlds:is(:hover,:focus-visible),.site-header .header-link:hover{color:var(--chapter,var(--cyan))}
+.site-header .header-inner .sky-settings{margin-left:0}
+.site-header .header-inner :is(#open-worlds,summary,.header-link,#route-action){border-radius:7px;transition:background .2s,color .2s}
+.site-header .header-inner :is(#open-worlds,summary):is(:hover,:focus-visible),.site-header .sky-settings[open] summary{background:#a8d3ee10}
+.site-header .header-inner .switches{padding:6px;min-width:215px;border-color:#3a4b60;box-shadow:0 16px 45px #02071388}
+.site-header .header-inner .switches button{border-radius:6px;min-height:44px}
+.site-header .header-inner .switches :is(button,a):focus-visible{outline-offset:-2px}
+body .world-bottom #return-map{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.world .world-bottom .step-link span[aria-hidden]{color:var(--chapter,var(--cyan))}
+@media(min-width:851px) and (min-height:521px), (min-width:1025px){
+ .site-header .header-inner #route-action{padding-right:22px;position:relative}
+ .site-header #route-action:after{content:'';position:absolute;right:0;width:1px;height:16px;background:#9bb8ce38}
+ .site-header .header-inner #open-worlds{padding-inline:12px}
+ .world.is-enhanced .world-bottom{padding-top:12px}
+ .world.is-enhanced .world-bottom #return-map{border-radius:24px;padding:0 18px}
+ .world.is-enhanced .world-bottom #return-map:is(:hover,:focus-visible){background:#abcfff10}
+ .world.is-enhanced .world-bottom .step-link{min-width:120px}
+ .world.is-enhanced .world-bottom #next-world{justify-content:flex-end}
+}
