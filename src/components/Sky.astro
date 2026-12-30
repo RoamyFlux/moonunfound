@@ -3,6 +3,7 @@
   <canvas id="aurora"></canvas>
   <canvas id="tide"></canvas>
   <canvas id="dust"></canvas>
+  <div class="season-air"></div>
   <div class="glints">
     {[[6,22],[29,13],[44,31],[47,68],[33,82],[11,80],[57,20],[87,15],[91,57],[84,80],[66,69],[95,34],[53,49],[20,17]].map(([x,y],i)=>
       <i style={`left:${x}%;top:${y}%;--phase:-${(i*3.71)%11}s;--size:${[9,5,13,7][i%4]}px`}></i>
@@ -26,6 +27,7 @@
   </div>
   <canvas id="horizon"></canvas>
   <div class="showers"></div>
+  {Astro.url.pathname==='/' && <canvas id="japan-sky" width="336" height="224"></canvas>}
 
 </div>
 <script>
@@ -86,24 +88,46 @@
   new ResizeObserver(paint).observe(dust);
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const toggle = document.querySelector<HTMLButtonElement>('#motion')!;
-  let manualPause = false;
-  let pause = false;
-  try { manualPause = localStorage.getItem('sky-paused')==='true' } catch {}
+  const eco=document.querySelector<HTMLButtonElement>('#eco')!;
+  const note=document.querySelector<HTMLElement>('#motion-note')!;
+  let saving=false, manualPause=false, allowMotion=false, pause=false;
+  try {
+    saving=localStorage.getItem('moon-eco')==='true';
+    manualPause=localStorage.getItem('sky-paused')==='true';
+    allowMotion=motion.matches && localStorage.getItem('moon-motion-override')==='true';
+  } catch {}
+  // The body class is the shared motion state for CSS, canvases and WebGL.
   function sync(){
-    pause = motion.matches || manualPause;
-    toggle.disabled = motion.matches;
-    toggle.textContent = motion.matches ? 'Reduced by system' : 'Motion';
+    const systemPause=motion.matches && !allowMotion;
+    pause=manualPause || saving || systemPause;
+    document.body.classList.toggle('saving',saving);
     document.body.classList.toggle('paused',pause);
+    document.documentElement.classList.toggle('motion-opt-in',allowMotion && !pause);
+    eco.setAttribute('aria-pressed',String(saving));
     toggle.setAttribute('aria-pressed',String(!pause));
+    note.textContent=saving?'Turning on Motion will turn off Battery saver.':
+      systemPause?'Reduced by your device. Turn on Motion for this site only.':
+      allowMotion?'Motion is on for this site only.':'';
     dust.style.transform='';
+    document.dispatchEvent(new Event('sky-motion'));
   }
-  sync();
-  toggle.onclick=()=>{
-    manualPause=!manualPause;
+  function save(){
     sync();
-    try { localStorage.setItem('sky-paused',String(manualPause)) } catch {}
+    try {
+      localStorage.setItem('sky-paused',String(manualPause));
+      localStorage.setItem('moon-eco',String(saving));
+      localStorage.setItem('moon-motion-override',String(allowMotion));
+    } catch {}
+  }
+  toggle.onclick=()=>{
+    manualPause=!pause;
+    if(pause)saving=false;
+    allowMotion=pause && motion.matches;
+    save();
   };
-  motion.addEventListener('change',sync);
+  eco.onclick=()=>{saving=!saving;save()};
+  motion.addEventListener('change',()=>{allowMotion=false;save()});
+  sync();
   window.addEventListener('pointermove',e=>{
     if(!compact.matches && !pause && e.pointerType==='mouse') dust.style.transform='translate('+(e.clientX/innerWidth-.5)*-20+'px,'+(e.clientY/innerHeight-.5)*-16+'px)';
   });

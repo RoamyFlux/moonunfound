@@ -1,10 +1,11 @@
+import { initDesk } from './desk';
 import { projectInk } from './starlight';
 import { studio } from './studio';
 import { workshop } from './workshop';
 import { railway } from './railway';
 const get=<T extends HTMLElement=HTMLElement>(q:string)=>document.querySelector<T>(q)!;
 const all=(q:string)=>Array.from(document.querySelectorAll<HTMLButtonElement>(q));
-const quiet=()=>document.body.classList.contains('paused')||matchMedia('(prefers-reduced-motion: reduce)').matches;
+const quiet=()=>document.body.classList.contains('paused');
 type Point=[number,number];
 // Each path is drawn in a 100 by 66 coordinate system.
 const paths=[
@@ -99,9 +100,21 @@ export function initLandings(){
  const note=get('#room-note'),spots=all('[data-object]');
  let project=0,page=0,interest=0;
  const weather=get<HTMLButtonElement>('#weather');
+ let manualWeather=false;
+ let preferredRain='';
+ try{preferredRain=localStorage.getItem('moon-rain')||''}catch{}
+ const openDesk=initDesk(updateRoom);
  weather.onclick=()=>updateRoom('rain');
+ function forecast(){
+  if(manualWeather)return;
+  const wet=Math.floor(Date.now()/900000)%7===2;
+  if(wet!==document.body.classList.contains('raining'))updateRoom('forecast');
+ }
+ window.setInterval(forecast,60000);
  function updateRoom(action?:string){
-  const {rain,lamp,coffee}=room(interest,action);
+  if(action==='rain')manualWeather=true;
+  const {rain,lamp,coffee,awake}=room(interest,action==='forecast'?'rain':action);
+  if(action==='rain')try{localStorage.setItem('moon-rain',String(rain))}catch{}
   weather.setAttribute('aria-pressed',String(rain));
   document.body.classList.toggle('raining',rain);
   spots[3].setAttribute('aria-pressed',String(rain));
@@ -110,12 +123,18 @@ export function initLandings(){
   note.textContent=action==='coffee'?(coffee?'Fresh coffee. Okay, one more sketch.':'Last sip. Tap the mug for a refill.') :
    action==='rain'?(rain?'Rain on the window.':'A clear night again.'):
    action==='lamp'?(lamp?'The desk lamp is on.':'Just the glow of the screens.'):
-   action==='pixel'?'Pixel, the little black cat with a star on his chest.':
+   action==='pixel'?(awake?'Pixel opens one eye. Then the other.':'Pixel curls up beside the screen.'):
    ['I’m learning to build my own little worlds in Godot.','This is where I sketch my OC in Krita.','When I step away from the screen, I like to skate.',
     'How do you keep a network safe while people use it every day?',
     'How does a signal get from a rooftop antenna to my desk?'][interest]
  }
- spots.forEach((b,i)=>b.onclick=()=>i<3?shapes[i].click():i>=7?shapes[i-4].click():updateRoom(['rain','lamp','pixel','coffee'][i-3]));
+ spots.forEach((b,i)=>b.onclick=()=>{
+   if(i<3){
+    shapes[i].click();
+    if(i<2)openDesk(i===0?'terminal':'sketchbook');
+   }else if(i>=7)shapes[i-4].click();
+   else updateRoom(['rain','lamp','pixel','coffee'][i-3]);
+ });
  all('[data-view]').forEach(b=>{
   const parent=b.closest('.destination')!;
   const scene=parent.querySelector<HTMLElement>('.interactive')!,stars=parent.querySelector<HTMLCanvasElement>('.traces')!;
@@ -174,6 +193,10 @@ export function initLandings(){
   if(Math.abs(dx)>48&&Math.abs(dx)>Math.abs(dy)*1.6)turn[dx<0?1:0].click();
  };
  sketch();showProject(0);shapes[0].click();
+ if(preferredRain){
+  manualWeather=true;
+  if(preferredRain==='true')updateRoom('forecast');
+ }else forecast();
  return (id:string)=>{
   get('.landings').hidden=id==='home';
   places.forEach(p=>p.hidden=p.dataset.place!==id);

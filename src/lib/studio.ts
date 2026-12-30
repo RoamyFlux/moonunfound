@@ -1,20 +1,26 @@
-// Draw at a fixed pixel scale. Only animate while rain is visible.
+// Draw at a fixed pixel scale, and pause the bay when it leaves the viewport.
 export function studio(canvas:HTMLCanvasElement){
  const c=canvas.getContext('2d')!;
+ let awake=false,inView=true,train=121;
  let coffee=true,lamp=true,rain=false,offset=0,selection=0;
  let timer:ReturnType<typeof setInterval>|undefined;
- const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  function syncRain(){
    clearInterval(timer);
-   if(rain && !canvas.closest('[hidden],.paused') && !document.hidden && !reduced.matches){
-     timer=setInterval(()=>{offset=(offset+6)%184;paint(selection)},90)
+   if(inView && !canvas.closest('[hidden],.paused') && !document.hidden && !document.querySelector('dialog[open]')){
+     timer=setInterval(()=>{
+       offset=(offset+6)%184;
+       train+=rain?1:2;
+       if(train>320)train=45;
+       if(rain||train<224)paint(selection);
+     },rain?90:180)
    }
  }
  const watcher=new MutationObserver(syncRain);
  for(let el:HTMLElement|null=canvas;el;el=el.parentElement)
    watcher.observe(el,{attributes:true,attributeFilter:el===document.body?['class']:['hidden']});
+ document.querySelectorAll('dialog').forEach(d=>watcher.observe(d,{attributes:true,attributeFilter:['open']}));
+ new IntersectionObserver(([entry])=>{inView=entry.isIntersecting;syncRain()}).observe(canvas);
  document.addEventListener('visibilitychange',syncRain);
- reduced.addEventListener('change',syncRain);
  const rect=(x:number,y:number,w:number,h:number,color:string|CanvasGradient)=>{
    c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))
  };
@@ -48,17 +54,21 @@ export function studio(canvas:HTMLCanvasElement){
   for(let x=0;x<80;x++)rect(x,0,1,117,'#7591ae'+Math.round(7+x*.31).toString(16).padStart(2,'0'));
   rect(76,0,150,111,ink);rect(80,0,142,106,violet);
   c.save();c.beginPath();c.rect(83,0,136,100);c.clip();
-  const blueHour=['#102036','#162d49','#1b3d5a','#254e69','#345c76','#486c80','#6a818f','#9a9392','#c5a18d'];
+  const phase=document.body?.dataset.phase;
+  const blueHour=phase==='dawn'?['#293457','#3d5072','#606885','#917e8c','#b8918c','#d9a28a','#ffb886','#ffd294','#ffe4b0']:
+   phase==='day'?['#193750','#24536b','#2e6b83','#438298','#5797ac','#71acbc','#8cbcc3','#adced1','#c8d8ca']:
+   phase==='night'?['#080f24','#0e1731','#14213e','#192b4b','#1c3657','#274863','#335670','#48627b','#6a7891']:
+   ['#102036','#162d49','#1b3d5a','#254e69','#345c76','#486c80','#6a818f','#9a9392','#c5a18d'];
   for(let j=0;j<9;j++){
    const y=[0,10,20,30,38,45,51,55,58][j];
    rect(83,y,136,64-y,blueHour[j]);
    if(j)for(let x=83;x<219;x++)rect(x,y-1,1,1,x%2?blueHour[j]+'66':blueHour[j]+'aa')
   }
-  for(let i=0;i<29;i++)rect(83+rnd()*136,3+rnd()*40,1,1,i%4?'#afddf39c':cream);
+  for(let i=0;i<(phase==='day'?0:29);i++)rect(83+rnd()*136,3+rnd()*40,1,1,i%4?'#afddf39c':cream);
   star(130,27,ice);star(192,15);
   for(const r of [28,21,16,12])disc(164,26,r,'#a2e7fc0b');
   for(let y=-9;y<=9;y++)for(let x=-9;x<=9;x++){
-   if(x*x+y*y<=81 && (x-4)**2+(y+4)**2>73)rect(164+x,26+y,1,1,'#fff7da')
+   if(x*x+y*y<=81 && (phase==='day'||phase==='dawn'||(x-4)**2+(y+4)**2>73))rect(164+x,26+y,1,1,'#fff7da')
   }
   for(const [x,y,w] of [[89,35,26],[109,47,36],[182,43,29],[145,39,13],[99,50,9]]){
    rect(x,y,w,1,'#ecdaef32');rect(x+5,y-1,w*.4,1,'#ecdaef22');rect(x+10,y+2,w/2,1,'#ffdcb929')
@@ -75,7 +85,15 @@ export function studio(canvas:HTMLCanvasElement){
   rect(83,68,136,31,'#244359');
   for(let i=0;i<100;i++)rect(83+rnd()*134,68+rnd()*24,1+rnd()*5,1,i%3?'#172f4566':'#88b3c942');
   for(let i=0;i<21;i++)rect(158+rnd()*10,68+rnd()*19,1+rnd()*4,1,i%4?'#b7cfdf6a':'#f3ce9799');
-  rect(121,65,22,1,ice);for(let x=122;x<143;x+=3)rect(x,66,2,1,cream);
+  for(let i=0;i<3;i++){
+   const x=train+i*13;
+   rect(x,64,12,4,slate);rect(x,64,12,1,ice);
+   for(let j=1;j<11;j+=3){
+    rect(x+j,65,2,2,cream);rect(x+j,70+(i+j)%2,2,1,'#ffcf844d');
+   }
+   rect(x,67,12,1,rust);
+  }
+  rect(train+38,66,2,1,gold);rect(train,66,1,1,peach);
   for(let x=83;x<219;x+=8){
    const y=82+Math.floor(rnd()*10)-Math.round(Math.abs(x-154)*.13);
    rect(x,y,8,26,night);rect(x+1,y-2,5,2,night);
@@ -197,7 +215,12 @@ export function studio(canvas:HTMLCanvasElement){
    '..iiiiiiiiiwiiiiiiiiiiiii','.iiiiissiiiiiiiiiiiiiiiiii',
    '.....iiiiiiiiiiissssssiiii','...iiiiiiiiiiiiiiiiiiiiii',
    '..iiiiiiiiiiiiiiiiiiiiii','.iiiiiiiiiiiiiiiiiiiiii','iiiiiiiiiiiiiiiiiiiiii'],true)
-  if(mode===3){rect(148,88,2,2,mint);rect(152,88,2,2,gold)}
+  if(awake){rect(148,88,2,2,mint);rect(152,88,2,2,gold)}
+  else{
+   rect(148,88,2,2,ink);rect(152,88,2,2,ink);
+   rect(148,89,2,1,iris);rect(152,89,2,1,iris);
+   stamp(141,80,['www','..w','.w.','w..','www'])
+  }
   // A pair of taped-up train tickets and two drawing pencils by the tablet.
   rect(187,133,22,11,wood);rect(186,132,22,10,'#e8ad75');
   rect(188,134,17,1,wine);rect(188,136,6,2,wine);rect(196,136,5,1,rust);
@@ -238,10 +261,12 @@ export function studio(canvas:HTMLCanvasElement){
    for(let j=0;j<2;j++)for(let k=0;k<8;k++)rect(23+j*5+Math.sin(k*.8),124-k-j*2,1,1,cream)
   }else rect(20,128,12,1,peach)
  }
+ if(document.body)new MutationObserver(()=>paint(selection)).observe(document.body,{attributes:true,attributeFilter:['data-phase']});
  return (mode:number,action?:string)=>{
+  if(action==='pixel')awake=!awake;
   if(action==='coffee')coffee=!coffee;
   if(action==='lamp')lamp=!lamp;
   if(action==='rain')rain=!rain;
-  selection=mode;syncRain();paint(mode);return {lamp,rain,coffee}
+  selection=mode;syncRain();paint(mode);return {lamp,rain,coffee,awake}
  }
 }

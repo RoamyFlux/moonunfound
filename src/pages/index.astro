@@ -1,5 +1,12 @@
 ---
 import mark from '../../public/brand/essential-on-dark.svg?raw';
+import Beyond from '../components/Beyond.astro';
+import RoamyArt from '../components/RoamyArt.astro';
+import '../styles/beyond.css';
+import Memories from '../components/Memories.astro';
+import '../styles/memory.css';
+import Extras from '../components/Extras.astro';
+import '../styles/living.css';
 import WorldIndex from '../components/WorldIndex.astro';
 import WorldSprite from '../components/WorldSprite.astro';
 import Journey from '../components/Journey.astro';
@@ -28,6 +35,9 @@ const projects = [
 ---
 <Base>
   <Journey />
+  <Extras />
+  <Memories />
+  <Beyond />
   <dialog id="origin" aria-label="The birth of moonunfound">
     <canvas aria-hidden="true"></canvas>
     <div class="origin-sign"><Fragment set:html={mark} /><div class="origin-name">moonunfound<span>.</span></div></div>
@@ -38,7 +48,7 @@ const projects = [
     <div class="world-copy" id="world-content">
       <section class="scene-panel" id="home" data-scene="home" tabindex="-1" aria-labelledby="title-home">
         <p class="eyebrow"><span class="light-dot"></span> Systems engineering · Mexico</p>
-        <div class="greeting"><h1 id="title-home" class="intro-title"><span class="hello">Hi, I’m </span><Roamy /></h1><Pixel /><canvas class="handwritten-sky" width="360" height="210" aria-hidden="true" hidden></canvas></div>
+        <div class="greeting"><h1 id="title-home" class="intro-title"><span class="hello">Hi, I’m </span><Roamy /></h1><Pixel /><RoamyArt pose="sleep"/><canvas class="handwritten-sky" width="360" height="210" aria-hidden="true" hidden></canvas></div>
         <p class="intro-copy">I build websites, sketch in Krita, and make little worlds in Godot.</p>
         <button type="button" class="coffee-line">
           <svg width="25" height="25" viewBox="0 0 24 24" aria-hidden="true" shape-rendering="crispEdges">
@@ -111,6 +121,7 @@ const projects = [
         <h2 id="title-archive" class="scene-title">Draw a<br /><em>constellation.</em></h2>
         <p class="intro-copy">Look for your stars above my name, outside the studio, and on the train to Horizon.</p>
         <p class="subcopy">Save a PNG before you refresh.</p>
+        <button class="fragment-link" data-fragments>Open Fragments　↗</button>
         <a href="#journal" data-scene-link="journal" class="beam-link">Continue to the journal <span aria-hidden="true">↗</span></a>
       </section>
 
@@ -142,6 +153,16 @@ const projects = [
       <Landings />
       <nav class="celestial-map" aria-label="Explore sections">
         <svg id="trail" aria-hidden="true"><path/></svg>
+        <button data-fragments id="fragment-orbit" aria-label="Explore Fragments" title="Fragments">
+          <svg viewBox="0 0 40 32" width="38" aria-hidden="true" shape-rendering="crispEdges">
+            <path fill="#615995" d="M11 8h5V5h10v3h4v5h3v9h-4v4h-5v2H14v-3h-4v-5H8v-8h3Z"/>
+            <path fill="#aaa0d8" d="M11 8h5V5h10v3h4v5h-6v5h-8v4h-6v-4H8v-6h3Z"/>
+            <path fill="#f6d6ba" d="M12 9h6V6h7v3h-5v4h-8z"/>
+            <path d="M8 15L2 22v2h10l24-10V9h-5" fill="none" stroke="#eac6a3" stroke-width="1.5"/>
+            <path d="M34 1v7m-3-4h7" stroke="#baffff" stroke-width="2"/>
+          </svg>
+        </button>
+        <RoamyArt pose="skate"/>
         <button id="moon-seven" type="button" hidden aria-label="Explore a faint moon"></button>
         <div class="map-guides" aria-hidden="true">
           <svg class="dial" viewBox="0 0 100 100">
@@ -180,7 +201,7 @@ const projects = [
             style={`--x:${world.x}%;--y:${world.y}%`}
             data-hint={world.description}
           >
-            <span class="orbit-dot" aria-hidden="true"><canvas class="surface"></canvas><WorldSprite world={world.id} /></span>
+            <span class="orbit-dot" aria-hidden="true"><canvas class="surface"></canvas><WorldSprite world={world.id} />{world.id==="home" && <RoamyArt pose="orbit"/>}</span>
             <span class="orbit-label">{world.name}</span>
           </a>
         ))}
@@ -194,6 +215,9 @@ const projects = [
       <div class="map-caption">
         <Relay />
         <span class="planet-tip">Pick a planet</span>
+        <button data-camera class="tiny-camera" title="Orbit camera (C)" aria-label="Orbit camera" aria-keyshortcuts="C">
+          <svg viewBox="0 0 24 18" width="24" aria-hidden="true" shape-rendering="crispEdges"><path fill="#90b7c6" d="M1 4h5V1h7v3h9v12H1z"/><path fill="#1a2943" d="M2 7h19v8H2z"/><path fill="#fff1cf" d="M16 5h4v2h-4z"/><circle cx="10" cy="10" r="5" fill="#0d1732" stroke="#def4f0"/><circle cx="10" cy="10" r="3" fill="#337584"/><path d="M8 8h2v2H8z" fill="#92ffff"/></svg>
+        </button>
         <button id="tune" hidden type="button" aria-label="Tune lost transmissions"><i></i> FM</button>
         <button id="expand" type="button" aria-pressed="false">Expand sky ↗</button>
       </div>
@@ -215,6 +239,9 @@ const projects = [
 </Base>
 
 <script>
+  import { passport } from '../lib/passport';
+  import { initBeyond } from '../lib/beyond';
+  import { initCamera } from '../lib/camera';
   import { initWorldIndex } from '../lib/world-index';
   import { initJourney } from '../lib/journey';
   import { initOrigin } from '../lib/origin';
@@ -243,20 +270,42 @@ const projects = [
     const previous = document.querySelector<HTMLAnchorElement>('#previous-world');
     const next = document.querySelector<HTMLAnchorElement>('#next-world');
     const ids = panels.map(panel => panel.dataset.scene || '');
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     const narrow = window.matchMedia('(max-width: 850px), (max-width: 1024px) and (max-height: 520px)');
     type Voyage = ReturnType<typeof import('../lib/voyage').createVoyage>;
     let voyage:Voyage;
-    let loading=false;
+    const depth=document.querySelector<HTMLButtonElement>('#depth')!;
+    const depthNote=document.querySelector<HTMLElement>('#depth-note')!;
+    let loading=false, failure='', enabled=true;
+    try{enabled=localStorage.getItem('moon-depth')!=='false'}catch{}
     function loadSpace(){
-      if(!map||loading||narrow.matches||reduced.matches||document.body.classList.contains('paused'))return;
+      const compact=narrow.matches;
+      const paused=document.body.classList.contains('paused');
+      const reason=compact?'2D map on small screens. Widen the window for 3D.':
+        paused?'Turn on Motion to use 3D planets.':failure;
+      depth.disabled=!!reason || loading;
+      depth.setAttribute('aria-pressed',String(!reason && enabled && !!voyage));
+      depthNote.textContent=reason || (loading?'Loading 3D planets…':'');
+      if(!map||reason||loading||voyage||!enabled)return;
       loading=true;
-      import('../lib/voyage').then(module=>{voyage=module.createVoyage(nodes,map!)}).catch(()=>console.warn('Using the lightweight star map.'));
+      depth.disabled=true;
+      depthNote.textContent='Loading 3D planets…';
+      import('../lib/voyage').then(module=>{
+        voyage=module.createVoyage(nodes,map!,message=>{failure=message;loadSpace()});
+        if(!voyage)failure='WebGL 2 is unavailable. Using the 2D map.';
+      }).catch(error=>{
+        console.warn('Using the lightweight star map.',error);
+        failure='3D could not load. Reload to try again.';
+      }).finally(()=>{loading=false;loadSpace()});
     }
+    depth.onclick=()=>{
+      enabled=!enabled;
+      try{localStorage.setItem('moon-depth',String(enabled))}catch{}
+      voyage?.setEnabled(enabled);
+      loadSpace();
+    };
     narrow.addEventListener('change',loadSpace);
-    reduced.addEventListener('change',loadSpace);
-    document.querySelector('#motion')?.addEventListener('click',()=>queueMicrotask(loadSpace));
-    requestAnimationFrame(loadSpace);
+    document.addEventListener('sky-motion',loadSpace);
+    loadSpace();
     let active = '';
     let bearing = -90;
     world.classList.add('is-enhanced');
@@ -267,6 +316,9 @@ const projects = [
     const copy = document.querySelector<HTMLElement>('.world-copy')!;
     const indexDialog=initWorldIndex(nodes);
     const journey=initJourney(nodes,()=>setExpanded(true),id=>choose(id,{history:true,focus:true}));
+    passport(nodes,journey.progress);
+    initCamera(nodes);
+    initBeyond();
     function setExpanded(on:boolean){
       document.body.classList.toggle('immersive',on);
       land(on?'home':active);
@@ -368,10 +420,28 @@ const projects = [
         if (narrow.matches) {
           window.scrollTo({top:0,behavior:'instant'});
         } else if (window.scrollY > 0) {
-          window.scrollTo({ top: 0, behavior: (reduced.matches || document.body.classList.contains('paused')) ? 'instant' : 'smooth' });
+          window.scrollTo({ top: 0, behavior: document.body.classList.contains('paused') ? 'instant' : 'smooth' });
         }
       }
     }
+    // Only start a swipe on reading space. Leave the edges to browser history
+    // and keep native gestures for drawing, models, controls and scrolling.
+    let startSwipe:Touch|undefined;
+    copy.addEventListener('touchstart',e=>{
+      const touch=e.touches[0];
+      startSwipe=e.touches.length===1 && narrow.matches && touch.clientX>28 &&
+        touch.clientX<innerWidth-28 && e.target instanceof Element &&
+        !e.target.closest('a,button,input,select,canvas,dialog') ? touch : undefined;
+    },{passive:true});
+    copy.addEventListener('touchcancel',()=>{startSwipe=undefined});
+    copy.addEventListener('touchend',e=>{
+      const from=startSwipe,to=e.changedTouches[0];
+      startSwipe=undefined;
+      if(!from||!to||from.identifier!==to.identifier||e.touches.length||document.querySelector('dialog[open],.sky-settings[open],body.cutting,body.in-flight'))return;
+      const dx=to.clientX-from.clientX,dy=to.clientY-from.clientY;
+      if(Math.abs(dx)>65 && Math.abs(dx)>2*Math.abs(dy) && !window.getSelection()?.toString())
+        (dx<0?next:previous)?.click();
+    },{passive:true});
     links.forEach(link => link.addEventListener('click', event => {
       if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || event.button !== 0) return;
       const id = link.dataset.sceneLink || '';
@@ -421,7 +491,7 @@ const projects = [
       if(e.key==='ArrowLeft') previous?.click();
       if(e.key==='ArrowRight') next?.click();
     });
-    document.querySelector('#motion')?.addEventListener('click',()=>document.querySelector('.approach')?.remove());
+    document.addEventListener('sky-motion',()=>document.querySelector('.approach')?.remove());
     // A direct link should open on the interactive scene, above the text on phones.
     if(narrow.matches && ids.includes(location.hash.slice(1))){
       window.addEventListener('load',()=>requestAnimationFrame(()=>window.scrollTo({top:0,behavior:'instant'})),{once:true});

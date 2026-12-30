@@ -23,14 +23,23 @@
         <span>Sky settings</span>
       </summary>
       <div class="switches">
+        <h3>Display</h3>
+        <button id="motion" type="button" aria-pressed="false" aria-describedby="motion-note">Motion</button>
+        <button type="button" id="eco" aria-pressed="false">Battery saver</button>
+        <small id="motion-note" role="status"></small>
         {Astro.url.pathname==='/' && <>
+          <button type="button" id="depth" aria-pressed="false" aria-describedby="depth-note">3D planets</button>
+          <small id="depth-note" role="status"></small>
+          <h3>Atmosphere</h3>
+          <button type="button" id="weather" aria-pressed="false">Studio rain</button>
+          <button id="open-mixer" aria-haspopup="dialog">Sound <span>Off　↗</span></button>
+          <label class="season-choice">Season <select id="season">{['Auto','Spring','Summer','Autumn','Winter'].map(s=><option>{s}</option>)}</select></label>
+          <h3>Discover</h3>
+          <button id="show-eclipse">Watch eclipse　↗</button>
           <button type="button" id="replay-origin" hidden>Replay intro</button>
           <button type="button" id="replay-end" hidden>Replay ending</button>
           <button type="button" id="dream" hidden>Dream mode</button>
-          <button type="button" id="weather" aria-pressed="false">Studio rain</button>
-          <button type="button" id="depth" hidden aria-pressed="true">3D planets</button>
         </>}
-        <button id="motion" type="button" aria-pressed="false">Motion</button>
         <a class="phone-github" href="https://github.com/RoamyFlux" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
       </div>
     </details>

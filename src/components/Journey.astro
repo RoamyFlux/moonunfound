@@ -19,9 +19,23 @@ import '../styles/journey.css';
 </dialog>
 <dialog id="unfound" class="night" aria-label="The Unfound Moon">
   <form method="dialog"><button aria-label="Leave the moon">×</button></form>
-  <div class="luna" aria-hidden="true"><i></i></div>
+  <svg class="outpost" viewBox="0 0 300 110" shape-rendering="crispEdges" aria-label="A silent listening station on the far side of the moon" role="img">
+    <defs>
+      <linearGradient id="twilight" x2="0" y2="1"><stop stop-color="#080f21"/><stop offset="1" stop-color="#576781"/></linearGradient>
+    </defs>
+    <rect width="300" height="110" fill="url(#twilight)"/>
+    {Array.from({length:64},(_,i)=><rect x={i*137%300} y={i*i*7%69} width="1" height="1" fill={i%5?'#99b7cd':'#fff0d4'}/>)}
+    <circle cx="74" cy="37" r="27" fill="#a4b9cb"/><circle cx="80" cy="33" r="26" fill="#17223a"/>
+    <path fill="#354664" d="M0 66l28-12 13 5 21-7 32 17 27-11 24 8 32-8 25 9 29-19 24 15 45-17v64H0z"/>
+    <path fill="#17233a" d="M0 74l25-8 40 17 40-10 38 6 51-8 40 7 66-18v50H0z"/>
+    <path fill="#090e1e" d="M0 79l69 12 44-8 65 2V69h19V56h24v13h20v14l59-9v36H0z"/>
+    <path stroke="#8ba1b4" fill="none" d="M178 76h63m-43-19h22m-13-1V43m-14-13q-3 20 22 14zM200 36l8-10M231 70V31m-5 39 5-30 6 30"/>
+    <path fill="#ffda90" d="M184 72h4v2h-4zm6 0h4v2h-4zm18 8h5v5h-5z"/>
+    <rect class="last-signal" x="230" y="29" width="3" height="3" fill="#84faff"/>
+    <path stroke="#5c7186" d="M32 100h37m12-5h18m-5 7h45m68-12h15m12 10h22"/>
+  </svg>
   <small>07　 /　 The Unfound Moon</small>
-  <h2>You found the moon I couldn’t.</h2>
+  <h2>No one answers here anymore.</h2>
   <div class="relics">
     <button aria-label="Sketchbook" aria-pressed="true"><svg viewBox="0 0 48 40"><path d="M4 6Q15 4 24 9Q33 4 44 6V34Q34 32 24 37Q14 32 4 34ZM24 9V37M9 24l5-8 5 7M30 14l6 6m0-6-6 6"/></svg></button>
     <button aria-label="Skateboard" aria-pressed="false"><svg viewBox="0 0 48 40"><path d="M3 22q2 5 8 4l26-9q6-2 6-8M13 26l2 4m17-11 2 4"/><circle cx="16" cy="32" r="3"/><circle cx="35" cy="25" r="3"/></svg></button>
@@ -36,6 +50,7 @@ import '../styles/journey.css';
     <small>Six worlds　 ·　 One sky</small>
     <h2>Thanks for spending a little time in my universe.</h2>
     <p>— Roamy</p>
+    <button data-passport>Moon Passport ↗</button>
     <button id="again">Back to the stars ↗</button>
   </div>
 </dialog>

@@ -1,3 +1,4 @@
+import { japan } from './japan';
 // A looping night ride. Layers repeat at different speeds to create depth.
 export function railway(canvas:HTMLCanvasElement){
  const c=canvas.getContext('2d')!,button=document.querySelector<HTMLButtonElement>('#ride')!;
@@ -5,68 +6,84 @@ export function railway(canvas:HTMLCanvasElement){
  const slider=document.querySelector<HTMLInputElement>('#track')!;
  let distance=0,active=false,run=true,frame=0,last=0;
  const random=(i:number)=>Math.abs(Math.sin(i*7397.4)*871.42)%1;
- function rect(x:number,y:number,w:number,h:number,color:string){c.fillStyle=color;c.fillRect(x,y,w,h)}
+ let panorama:ReturnType<typeof japan>|undefined;
+ c.imageSmoothingEnabled=false;
  function draw(){
-  const sky=c.createLinearGradient(0,0,0,460);
-  sky.addColorStop(0,'#081326');sky.addColorStop(.48,'#284663');sky.addColorStop(.85,'#a77989');sky.addColorStop(1,'#ffce99');
-  c.fillStyle=sky;c.fillRect(0,0,960,640);
-  for(let i=1;i<165;i++)rect(random(i)*960,random(i+180)*290,2,2,'#d5eaffbb');
-  c.shadowBlur=48;c.shadowColor='#c9ffff';c.fillStyle='#fff6dc';c.beginPath();c.arc(685,141,53,0,7);c.fill();c.shadowBlur=0;
-  // The visitor's drawing remains in the distant sky behind the passing wires.
-  if(!ink.hidden)c.drawImage(ink,203+22*Math.cos(distance*2*Math.PI),49,216,126);
-  for(let l=0;l<3;l++){
-   c.beginPath();c.moveTo(0,475);
-   for(let i=0;i<=962;i+=2){
-    const x=i/960+distance*(l+1),a=2*Math.PI*x;
-    const y=294+l*51-64*Math.cos(a+l)-20*Math.sin(3*a)-9*Math.sin(7*a+l)-3*Math.sin(47*a);
-    c.lineTo(i,y)
-   }
-   c.lineTo(962,480);c.fillStyle=['#394869','#253853','#13263f'][l];c.fill()
-  }
-  rect(0,444,960,196,'#101932');
-  for(let i=0;i<145;i++){
-   const x=(i*32+4640-distance*4640)%4640-45;
-   if(x>960) continue;
-   const h=16+random(i+8)*(38+155*Math.sin(i/145*Math.PI)**8);
-   rect(x,446-h,34,h,'#0d1935');
-   for(let j=0;j<h-9;j+=11)for(let k=0;k<3;k++)if(random(i*17+j+k)>.58)rect(x+5+k*9,451-h+j,4,5,k===1?'#79cbea':'#ffcf8c')
-  }
-  for(let i=0;i<20;i++){
-   const y=450+i*8;
-   rect(0,y,960,6,'#1c3551');
-   rect(660+Math.sin(i*5+distance*100*Math.PI)*38-i*4,y,58+i*7,3,'#feddbd70')
-  }
-  for(let i=0;i<6;i++){
-   const x=i*230-distance*230*42%230;
-   rect(x,480,6,160,'#070f24');
-   rect(x,478,229,2,'#0e2233')
-  }
-  for(let i=0;i<3;i++){
-   const x=i*590-distance*590*22%590;
-   rect(x,56,13,570,'#060f21');rect(x-35,75,84,9,'#060f21');
-   c.strokeStyle='#060f21';c.lineWidth=3;c.beginPath();c.moveTo(x-26,79);c.quadraticCurveTo(x+269,143,x+564,79);c.stroke()
-  }
-  rect(0,576,960,64,'#080e20');rect(0,575,960,4,'#698198');rect(0,602,960,2,'#263754');
-  const shade=c.createRadialGradient(480,300,213,480,300,571);shade.addColorStop(0,'transparent');shade.addColorStop(1,'#02051699');c.fillStyle=shade;c.fillRect(0,0,960,640);
+  panorama??=japan(ink);
+  c.drawImage(panorama(distance),0,0,canvas.width,canvas.height);
+  const location=distance<.16||distance>.70?'Countryside':distance<.29||distance>.56?'Outskirts':'City';
+  slider.setAttribute('aria-valuetext',location+' · '+Math.round(distance*100)+'%');
  }
- const reduced=matchMedia('(prefers-reduced-motion: reduce)');
- const still=()=>reduced.matches||document.body.classList.contains('paused');
+ const car=document.querySelector<HTMLDialogElement>('#carriage')!;
+ const glass=car.querySelector('canvas')!.getContext('2d')!;
+ const pause=car.querySelector<HTMLButtonElement>('#train-pause')!;
+ const rain=car.querySelector<HTMLButtonElement>('#glass')!;
+ let wet=true,rolling=true,inView=true;
+ function interior(){
+  glass.drawImage(canvas,0,0);
+  const block=(x:number,y:number,w:number,h:number,color:string)=>{
+   glass.fillStyle=color;glass.fillRect(Math.round(x),Math.round(y),w,h);
+  };
+  // Reflections of the carriage lights, double glazing and riveted frame.
+  for(const x of [84,552]){
+   block(x,54,322,21,'#f0faee0e');block(x+7,60,307,6,'#e3fffc22');
+   block(x,78,322,2,'#f5ffff20');
+  }
+  if(wet)for(let i=1;i<200;i++){
+   const y=(random(i)*580+distance*580*(1+i%4))%580;
+   const x=random(i+311)*960-y*.13;
+   const r=1+i%3;
+   block(x,y,r,2*r,'#080f2888');block(x,y+r,r,1,'#c8faff9c');
+   if(i%4===0)for(let t=1;t<11;t++)block(x+t*.4,y-3*t,1,4,'#c8eaff22');
+  }
+  for(const x of [0,914]){
+   block(x,0,46,640,'#11182b');block(x+9,0,27,640,'#1a2a41');
+   block(x+34,0,3,640,'#40617a');
+   for(const y of [42,510])block(x+19,y,5,5,'#7690a3');
+  }
+  block(0,0,960,27,'#0a1021');block(0,27,960,3,'#6c8495');
+  block(0,553,960,87,'#0e1428');block(0,558,960,15,'#34445a');
+  block(0,558,960,2,'#8e9da1');block(0,578,960,3,'#222f49');
+  block(58,593,324,47,'#18243a');block(62,596,312,44,'#111629');
+  // Worn enamel mug, steam and a folded ticket.
+  block(620,576,215,9,'#070d20');block(776,470,57,74,'#c48963');block(785,483,35,48,'#141e35');
+  block(664,443,124,122,'#be8260');block(671,557,110,21,'#8d5949');
+  block(672,452,80,113,'#e8b37d');block(677,454,8,106,'#ffe0a6');
+  block(659,437,134,14,'#ffe5b3');block(665,438,122,5,'#482632');
+  block(716,492,5,28,'#493647');block(704,504,29,5,'#493647');
+  for(let j=0;j<3;j++)for(let i=0;i<13;i++)
+   block(688+j*32+Math.sin(i*.55+distance*38*Math.PI+j)*8,424-i*6,5,7,'#fffde544');
+  block(428,563,153,25,'#fdd9a3');block(428,568,153,3,'#a96155');
+  for(let i=0;i<10;i++)block(534+i*4,574,2,9,'#543849');
+  block(439,576,65,5,'#4c4656');
+ }
+ document.querySelector<HTMLButtonElement>('#ticket')!.onclick=()=>{
+  rolling=true;car.showModal();sync()
+ };
+ car.addEventListener('close',sync);
+ pause.onclick=()=>{rolling=!rolling;sync()};
+ rain.onclick=()=>{wet=!wet;rain.setAttribute('aria-pressed',String(wet));interior()};
+ const still=()=>document.body.classList.contains('paused');
  function loop(t:number){
-  if(t-last>=40){
+  if(t-last>=(car.open?50:40)){
    distance=(distance+Math.min(80,t-last)/42000)%1;last=t;
-   slider.value=String(Math.round(distance*1000));draw()
+   slider.value=String(Math.round(distance*1000));draw();if(car.open)interior()
   }
   frame=requestAnimationFrame(loop)
  }
  function sync(){
   cancelAnimationFrame(frame);button.hidden=still();button.textContent=run?'Stop train':'Start train';
   if(!active)return;
-  draw();last=performance.now();
-  if(run&&!still()&&!document.hidden)frame=requestAnimationFrame(loop)
+  pause.hidden=still();pause.textContent=rolling?'Pause':'Resume';
+  draw();if(car.open)interior();last=performance.now();
+  if((car.open?rolling:run)&&!still()&&!document.hidden&&(inView||car.open)&&!document.querySelector("dialog[open]:not(#carriage)"))frame=requestAnimationFrame(loop)
  }
  button.onclick=()=>{run=!run;sync()};
  slider.oninput=()=>{run=false;distance=Number(slider.value)/1000;sync()};
+ const covers=new MutationObserver(sync);
+ document.querySelectorAll('dialog:not(#carriage)').forEach(d=>covers.observe(d,{attributes:true,attributeFilter:['open']}));
+ new IntersectionObserver(([entry])=>{inView=entry.isIntersecting;sync()}).observe(canvas);
  new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['class']});
- document.addEventListener('visibilitychange',sync);reduced.onchange=sync;
+ document.addEventListener('visibilitychange',sync);
  return (on:boolean)=>{active=on;sync()}
 }

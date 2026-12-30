@@ -1,0 +1,116 @@
+:root:root{--void:#060910;--deep:#101a2b;--moon:#e6edf3;--cyan:#00e5ff;--yellow:#ffe66d;--violet:#9388c9}
+body[data-season=Spring]{--air:#ffbcd8;--haze:#d37ab729}
+body[data-season=Summer]{--air:#ffe69c;--haze:#256aff33}
+body[data-season=Autumn]{--air:#ffb46e;--haze:#c573372b}
+body[data-season=Winter]{--air:#dcfaff;--haze:#72c9ff20}
+.season-air{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 84% 30%,var(--haze),transparent 61%)}
+.season-air i{position:absolute;width:3px;height:3px;background:var(--air);opacity:.6;animation:seasonal-drift 22s linear infinite}
+.season-air i:nth-child(3n){opacity:.24}
+[data-season=Spring] .season-air i{height:7px;width:5px;border-radius:75% 0 75% 15%}
+[data-season=Autumn] .season-air i{width:6px;height:4px;clip-path:polygon(0 30%,40% 30%,50% 0,100% 70%,40% 100%)}
+[data-season=Summer] .season-air i{box-shadow:0 0 8px 2px #ffdf9088;border-radius:50%}
+[data-season=Winter] .season-air i{rotate:45deg;box-shadow:0 0 6px #defdff}
+body.saving .season-air i{display:none}
+@keyframes seasonal-drift{0%{opacity:0;transform:translate(-3vw,-35vh)}30%,65%{opacity:.55}100%{opacity:0;transform:translate(6vw,48vh) rotate(300deg)}}
+.season-choice,#mixer label{display:flex;align-items:center;justify-content:space-between;padding:0 12px;min-height:44px;gap:8px;font:14px var(--sans)}
+.season-choice select,#mixer #score{font:12px var(--mono);background:var(--deep);max-width:126px;border:0;border-radius:6px;color:#c5faff;height:40px}
+#open-mixer span{color:#9cdade;font:12px var(--mono)}
+#mixer{width:min(94vw,430px)}
+#mixer .film{border-block:1px solid #3f4b63;padding:10px 0;margin-bottom:14px}
+#mixer input{accent-color:var(--air);width:45%;margin-left:auto}
+#mixer output{font:12px var(--mono);min-width:4ch;text-align:right}
+#mixer a,#audio-state{display:block;color:#abc5da;text-align:center;font-size:11px;min-height:18px}
+#fragment-orbit{position:absolute;z-index:4;pointer-events:auto;left:54%;top:61%;translate:-50% -50%;min-width:44px;height:44px;padding:0;border:0;background:none;cursor:pointer}
+#fragment-orbit svg{display:block;margin:auto;filter:drop-shadow(0 0 9px #aa73fc60)}
+#fragment-orbit:is(:hover,:focus-visible) svg{filter:drop-shadow(0 0 7px #ffd7b28c)}
+#fragment-orbit:after{position:absolute;top:92%;left:50%;translate:-50% 0;content:'Fragments';font:12px var(--mono);color:#e2d4fe}
+.immersive #fragment-orbit{left:79%;top:48%}
+.fragment-link{background:transparent;font:14px var(--mono);padding:12px 0;min-height:44px;color:#d9cbff;cursor:pointer;border:none}
+#fragments{width:min(94vw,710px)}
+#fragment-pages article{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:26px;padding:22px 18px;border-block:1px solid #9fabc533;background:linear-gradient(125deg,#1d2948,#101a2b)}
+#fragment-pages h2{font:italic 34px/1.1 var(--serif);margin:15px 0;color:var(--moon)}
+#fragment-pages p{font:16px/1.55 var(--sans);text-wrap:pretty}
+#fragment-pages small{color:var(--air)}
+#fragment-pages .paper{position:relative;aspect-ratio:4/3;rotate:-3deg;background:#e9e4d7;padding:9px 9px 25px;box-shadow:0 10px 28px #03071077}
+.paper:after{content:'';position:absolute;width:34%;height:17px;top:-8px;left:33%;rotate:7deg;background:#d5c896b3}
+#fragment-pages .paper img{height:100%;object-fit:contain;border-radius:0}
+#fragment-pages .paper:empty:before{content:'';display:block;width:100%;height:100%;background:#dcd9d0}
+#eclipse{width:100%;height:100%;max-width:none;max-height:none;background:radial-gradient(circle at 50% 44%,#121d35,#060910 58%);border:0;color:var(--moon);padding:0;text-align:center}
+#eclipse[open]{display:grid;justify-items:center;align-content:center;animation:veil-in 8.4s both}
+#eclipse::backdrop{background:transparent}
+.corona{width:min(48vw,44svh,370px);position:relative}
+.corona svg{overflow:visible;display:block;filter:drop-shadow(0 0 22px #7addfc55)}
+.corona path:first-of-type,.corona path:nth-of-type(2){animation:align-sign 3.6s cubic-bezier(.3,.05,.14,1) both;--offset:-66vw}
+.corona path:nth-of-type(2){--offset:66vw}
+.corona rect,.corona path:last-of-type,#eclipse p{animation:emerge 1.4s 2.7s both}
+#eclipse p{font:italic clamp(22px,4vw,38px)/1.4 var(--serif);margin:0}
+#eclipse button{position:absolute;bottom:max(10px,env(safe-area-inset-bottom));right:4%;padding:15px;background:none;border:none;color:#c1d8eb;font:13px var(--mono);cursor:pointer}
+@keyframes veil-in{0%,100%{opacity:0}12%,90%{opacity:1}}
+@keyframes emerge{from{opacity:0}to{opacity:1}}
+@keyframes align-sign{from{transform:translateX(var(--offset)) rotate(35deg);opacity:0}to{transform:none;opacity:1}}
+.roamy-art{position:absolute;display:block;z-index:4;pointer-events:none}
+.roamy-art img{display:block;width:100%;image-rendering:pixelated}
+.roamy-art :is(i,b){position:absolute;top:12%;left:34%;width:5%;aspect-ratio:1;background:var(--cyan);box-shadow:0 0 12px currentColor;opacity:var(--lit,0)}
+.roamy-art b{left:66%;background:var(--yellow)}
+.pose-orbit{width:100%;bottom:81%;left:0}
+.pose-sleep{width:28%;top:-22%;right:16%}
+.pose-skate{width:9%;left:48%;top:39%}
+.pose-train{width:26%;bottom:14%;left:5%}
+@media(max-width:850px),(max-width:1024px) and (max-height:520px){
+ body .world .celestial-map #fragment-orbit{left:24%;top:50%}
+ #fragment-orbit:after{display:none}
+ #fragment-orbit svg{width:30px}
+ .pose-skate{left:32%;top:18%}
+}
+@media(max-width:545px){
+ #fragment-pages article{grid-template-columns:1fr;gap:10px;padding:20px}
+ #fragment-pages .paper{width:78%;justify-self:center}
+ #fragment-pages h2{font-size:26px;margin:6px 0}
+ #fragment-pages p{margin:6px 0;font-size:15px}
+}
+@media(min-width:540px) and (max-height:520px){
+ body.immersive .world .celestial-map #fragment-orbit{left:47%;top:16%}
+}
+@media(min-width:540px) and (max-width:1024px) and (max-height:520px){
+ body:not(.immersive) .world .celestial-map .orbit-node[data-scene-link=about]{top:24%}
+ body:not(.immersive) .world .celestial-map .orbit-node[data-scene-link=now]{top:76%}
+}
+
+/* Continue the train's landscape behind Horizon, leaving the text in shadow. */
+#japan-sky{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 69%;image-rendering:pixelated;opacity:0;transition:opacity 1s;pointer-events:none;mask-image:linear-gradient(to bottom,transparent 12%,#0005 50%,black 92%)}
+body[data-atmosphere=now]:not(.immersive) #japan-sky{opacity:.46}
+body[data-atmosphere=now]:not(.immersive) .sky :is(#horizon,#tide,.daybreak){opacity:0}
+#rail,#carriage canvas{image-rendering:pixelated}
+@media(max-width:850px){
+ body[data-atmosphere=now]:not(.immersive) #japan-sky{opacity:.32;object-position:48% 50%}
+}
+
+/* Keep the controls in one column even in short landscape windows. */
+.site-header .header-inner .sky-settings .switches{
+ width:min(276px,calc(100vw - 36px));padding:8px;isolation:isolate;
+ max-height:calc(100dvh - 92px - env(safe-area-inset-bottom));overscroll-behavior:contain;
+ background:#0b1322;border:1px solid #3d5164;border-radius:14px;
+ scrollbar-color:#41556a transparent;
+}
+.site-header .switches h3{
+ font:500 11px/1.4 var(--mono);letter-spacing:.13em;text-transform:uppercase;
+ color:#95d3da;margin:4px 10px 0;padding:10px 0 3px;
+}
+.site-header .switches h3:not(:first-child){border-top:1px solid #8caac52e}
+.site-header .header-inner .switches :is(button,.season-choice){
+ font:500 14px/1.4 var(--sans);border-radius:8px;min-height:44px;letter-spacing:.005em
+}
+.site-header .switches button[aria-pressed=true]::after{box-shadow:0 0 10px #00e5ff21}
+.site-header .switches button:disabled{opacity:.72}
+#guide{font:13px/1.55 var(--sans);color:#bed0df;border-block:1px solid #90aecc25}
+#guide summary{padding:12px;min-height:44px;color:#b0ecf1;text-align:center;cursor:pointer}
+#guide p{margin:0 12px 12px}
+#world-index #flight-log{font-size:12px}
+.world .scene-panel :is(.intro-copy,.subcopy){text-wrap:pretty;line-height:1.55}
+.world .scene-panel .eyebrow{color:#b8d3df}
+.world .tools button,.world .studio-links button{min-height:44px}
+body :is(button,a,summary,input,select):focus-visible{outline:2px solid #9cecf3;outline-offset:2px}
+@media(max-width:850px){
+ .world-copy .scene-panel{touch-action:pan-y pinch-zoom}
+ .site-header .header-inner .sky-settings .switches{max-height:calc(100dvh - 76px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+}

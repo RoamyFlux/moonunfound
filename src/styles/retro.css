@@ -66,7 +66,6 @@ body:not([data-atmosphere=home]) #valley,body:not([data-atmosphere=home]) #local
 .raining .showers{display:block}
 .raining #valley{filter:saturate(.72) brightness(.86)}
 @keyframes rainfall{to{transform:translateY(148px)}}
-@media(prefers-reduced-motion:reduce){.showers:before,.showers:after{animation:none}}
 
 @media(max-width:850px){
  .greeting{width:min(100%,332px)}
@@ -83,7 +82,6 @@ body:not([data-atmosphere=home]) #valley,body:not([data-atmosphere=home]) #local
  #motion,.header-link{font-size:11px}.eyebrow{font-size:10px;letter-spacing:.04em}
  #expand{font-size:11px;padding:7px}
 }
-@media(prefers-reduced-motion:reduce){#local-train{animation:none}}
 
 /* The map is the home navigation. Leave the tracks below it unobstructed. */
 [data-atmosphere=home] .world-bottom,.immersive .planet-tip{display:none}
@@ -154,7 +152,6 @@ body:not([data-atmosphere=home]) #valley,body:not([data-atmosphere=home]) #local
  #home .text-link{font-size:14px}
  .footer-inner span:last-child{display:none}
 }
-@media(prefers-reduced-motion:reduce){.steam,.saucer-track,.saucer-track svg{animation:none}}
 
 /* Polar twilight */
 .sky{
@@ -208,10 +205,6 @@ body:not([data-atmosphere=home]) #valley,body:not([data-atmosphere=home]) #local
  #aurora{mask-image:linear-gradient(#0004,#0003 36%,#000 64%);opacity:.66}
  .glints i:nth-child(even){display:none}
 }
-@media(prefers-reduced-motion:reduce){
- #aurora,.glints i,.core-halo{animation:none}
- .glints i{opacity:.55}
-}
 
 /* Fine instrument marks on the orbit and a bearing for the focused destination. */
 .dial{position:absolute;inset:0;width:100%;height:100%;stroke:#afdae359;stroke-width:.16;fill:none;mask-image:linear-gradient(90deg,black 25%,transparent 47%,transparent 53%,black 75%)}
@@ -248,7 +241,6 @@ body:not([data-atmosphere=home]) #valley,body:not([data-atmosphere=home]) #local
  #about .scene-title{font-size:clamp(31px,8vw,46px)}
  .study-links button{padding:8px 10px;font-size:12px}
 }
-@media(prefers-reduced-motion:reduce){.map-guides:after,.orbit-node .painted,.study-links button{transition:none}}
 
 /* Low orbit */
 #horizon,.relay{display:none}
@@ -272,7 +264,6 @@ body:not([data-atmosphere=home]) #valley,body:not([data-atmosphere=home]) #local
  [data-atmosphere=home] .relay{left:72%;bottom:11%}
  [data-atmosphere=home] .map-caption{background:#090f20da}
 }
-@media(prefers-reduced-motion:reduce){.relay{animation:none}}
 
 .studio{border-radius:4px;box-shadow:0 3px #3b354b,0 17px 50px #06061573}
 #studio{border-radius:3px}
@@ -319,9 +310,6 @@ body:not([data-atmosphere=home]) #valley,body:not([data-atmosphere=home]) #local
  [data-atmosphere=home] .daybreak{bottom:85px;left:20%}
  .greeting .handwritten-sky{left:40%;width:27%;bottom:76%}
  #tide{mask-image:linear-gradient(transparent,#000 70%)}
-}
-@media(prefers-reduced-motion:reduce){
- #tide,.daybreak,.pulse-one,.pulse-two,.beacon:before,.beacon:after,.greeting .handwritten-sky{animation:none}
 }
 
 /* Depth atlas. Positions describe the centre of each sphere, independent of its label. */
@@ -465,8 +453,7 @@ body .world .celestial-map .orbit-label{font-family:var(--mono);letter-spacing:0
  .site-header #route-action:not(.complete) span{display:flex;gap:4px}
  .site-header #route-action small{display:none}
  .site-header #route-action.complete span{display:none}
- .site-header .sky-settings summary span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
- .site-header .sky-settings summary{justify-content:center;width:44px}
+ .site-header .sky-settings summary{justify-content:center;padding-inline:10px;white-space:nowrap}
  .site-header .header-inner{width:min(1320px,88vw);gap:16px}
  .world .celestial-map .orbit-node .orbit-label{background:none;margin-top:8px;font-size:13px}
  .world .celestial-map .orbit-node:not(:hover,:focus-visible,[aria-current]) .orbit-label{color:#bbcada}
@@ -509,10 +496,8 @@ body .world .celestial-map .orbit-label{font-family:var(--mono);letter-spacing:0
 .world .world-bottom .step-link:is(:hover,:focus-visible){color:var(--cyan)}
 .world .world-bottom .step-link:hover span[aria-hidden]{transform:translateX(3px)}
 .world .world-bottom #previous-world:hover span[aria-hidden]{transform:translateX(-3px)}
-@media(prefers-reduced-motion:no-preference){
  body:not(.paused) .world .project-details > div[aria-hidden=false]{animation:reveal-project .22s ease-out}
  @keyframes reveal-project{from{opacity:0;translate:0 3px}}
-}
 
 .site-header .switches button:disabled{cursor:default;color:var(--muted)}
 .world .project-entry:has(:focus-visible){outline:2px solid var(--cyan);outline-offset:2px}
@@ -582,9 +567,6 @@ body[data-atmosphere=now]{--chapter:#ffb6ae}
  .orbit-node[data-scene-link=now] .world-sprite{left:82%;top:-12%}
  .world .destination .tools [data-view]:before{left:-4px}
 }
-@media(prefers-reduced-motion:reduce){
- .orbit-dot .world-sprite{animation:none;transition:none}
-}
 
 /* Direct navigation stays separate from the guided journey. */
 #open-worlds{
@@ -611,4 +593,11 @@ body .world-bottom #return-map{display:inline-flex;align-items:center;justify-co
  .world.is-enhanced .world-bottom #return-map:is(:hover,:focus-visible){background:#abcfff10}
  .world.is-enhanced .world-bottom .step-link{min-width:120px}
  .world.is-enhanced .world-bottom #next-world{justify-content:flex-end}
+}
+
+.site-header .header-inner .sky-settings summary{color:#c3e1ed;border:1px solid #a3c9dc38}
+.site-header .sky-settings summary svg{flex-shrink:0}
+.site-header .switches #depth:disabled{cursor:default;color:#a7bad0}
+@media(max-width:570px){
+ .site-header .header-inner .sky-settings summary{justify-content:center}
 }

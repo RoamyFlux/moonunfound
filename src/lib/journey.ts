@@ -1,7 +1,6 @@
 const get=<T extends HTMLElement=HTMLElement>(selector:string)=>document.querySelector<T>(selector)!;
 const button=(id:string)=>get<HTMLButtonElement>(id);
-const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-const quiet=()=>reduced.matches||document.body.classList.contains('paused');
+const quiet=()=>document.body.classList.contains('paused');
 const inMap=()=>document.body.dataset.atmosphere==='home'||document.body.classList.contains('immersive');
 const blocked=()=>document.hidden||!!document.querySelector('dialog[open],.sky-settings[open],body.in-flight,body.cutting');
 
@@ -57,6 +56,32 @@ export function initJourney(nodes:HTMLAnchorElement[],expand:()=>void,navigate:(
     ended=saved.ended===true;
   }catch{}
   const returning=visited.size>0;
+  let previousVisit=0,seconds=0,visits=0;
+  try{
+    const saved=JSON.parse(localStorage.getItem('moon.log.v1')||'{}');
+    previousVisit=Number(saved.last)||0;
+    seconds=Number(saved.seconds)||0;
+    visits=Number(saved.visits)||0;
+  }catch{}
+  const days=Math.floor((Date.now()-previousVisit)/86400000);
+  const greeting=previousVisit&&days>=1
+    ? days+' day'+(days===1?'':'s')+' since your last transmission. The stars are still here.'
+    : finds.has('moon')?'Pixel remembers the way to the old station.':'Pixel remembers you.';
+  visits++;
+  let start=document.hidden?0:performance.now();
+  function log(){
+    const now=performance.now();
+    if(start)seconds+=(now-start)/1000;
+    start=document.hidden?0:now;
+    try{localStorage.setItem('moon.log.v1',JSON.stringify({last:Date.now(),seconds,visits}))}catch{}
+    get('#flight-log').textContent='Visit '+visits+' · '+Math.floor(seconds/60)+' min in orbit · '+finds.size+' discoveries';
+    body.classList.toggle('long-orbit',seconds>=180);
+  }
+  document.addEventListener('visibilitychange',log);
+  window.addEventListener('pagehide',log);
+  window.setInterval(()=>{if(!document.hidden)log()},30000);
+  get('#open-worlds').addEventListener('click',log);
+  log();
   function save(){
     try{localStorage.setItem(key,JSON.stringify({visited:[...visited],finds:[...finds],ended}))}catch{}
   }
@@ -93,8 +118,15 @@ export function initJourney(nodes:HTMLAnchorElement[],expand:()=>void,navigate:(
   sparkles();
   radio(discover);
   document.addEventListener('pixel-wish',()=>discover('pixel'));
+  document.addEventListener('pixel-gift',()=>{
+    if(!blocked()){
+      const gifts=['a punched train ticket','a tiny cyan pencil','a silver skate bearing'];
+      const gift=gifts.find(item=>!finds.has(item))||'a warm coffee';
+      discover(gift);say('Pixel brought you '+gift+'.');
+    }
+  });
   const notes=[
-    'I left this page blank for the OC I’m still figuring out. I like that a sketch can stay unfinished for a while.',
+    'I left a page for my OC in the old station. If you found it, leave a little space for whatever you’re dreaming up, too.',
     'One day I want to skate from a little station in Japan all the way home. I haven’t figured out where home is yet.',
     'I wonder how far a signal can travel before someone answers. This one reached you.'
   ];
@@ -112,7 +144,7 @@ export function initJourney(nodes:HTMLAnchorElement[],expand:()=>void,navigate:(
   function say(message:string){
     clearTimeout(toast);
     const text=get('#whisper');text.textContent=message;
-    toast=window.setTimeout(()=>text.textContent='',2800);
+    toast=window.setTimeout(()=>text.textContent='',4300);
   }
   button('.coffee-line').onclick=()=>{
     const now=performance.now();
@@ -212,10 +244,19 @@ export function initJourney(nodes:HTMLAnchorElement[],expand:()=>void,navigate:(
   const observer=new MutationObserver(sync);
   observer.observe(body,{attributes:true,attributeFilter:['class','data-atmosphere']});
   document.querySelectorAll('dialog,.sky-settings').forEach(el=>observer.observe(el,{attributes:true,attributeFilter:['open']}));
-  reduced.addEventListener('change',sync);
   document.addEventListener('visibilitychange',sync);
+  if(!returning){
+    const guide=()=>window.setTimeout(()=>{
+      if(inMap()&&!blocked())say('Choose a planet to explore. Find tips in Worlds.');
+    },650);
+    const intro=get<HTMLDialogElement>('#origin');
+    requestAnimationFrame(()=>{
+      if(intro.open)intro.addEventListener('close',guide,{once:true});
+      else guide();
+    });
+  }
   if(returning)window.setTimeout(()=>{
-    if(inMap()&&!blocked()){say('Pixel remembers you.');get('#pixel').classList.add('petted');window.setTimeout(()=>get('#pixel').classList.remove('petted'),1500)}
+    if(inMap()&&!blocked()){say(greeting);get('#pixel').classList.add('petted');window.setTimeout(()=>get('#pixel').classList.remove('petted'),1500)}
   },650);
   let cutTimer=0,release=0;
   function cancelCut(){
@@ -225,6 +266,7 @@ export function initJourney(nodes:HTMLAnchorElement[],expand:()=>void,navigate:(
     return active;
   }
   return {
+    progress:()=>({visited:[...visited],finds:[...finds]}),
     cancelCut,
     cut(commit:()=>void){
       if(quiet()||document.hidden)return false;

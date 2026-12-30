@@ -95,7 +95,8 @@ void main(){
   float dither=(2.*abs(cell.x-cell.y)+cell.y-1.5)*.019;
   float direct=smoothstep(-.16,.89,sun)*(1.-.77*shadow);
   float bounce=max(0.,dot(n,normalize(vec3(.48,.69,.28))));
-  float light=.19+.105*bounce+1.03*direct;
+  float twilight=1.-smoothstep(.0,.32,abs(sun));
+  float light=.15+.16*bounce+1.06*direct+.045*twilight;
   float tone=(.19+albedo*.67)*light+dither;
   int shade=int(clamp(floor(tone*6.),0.,5.));
   float valley=-p.y-.11*sin(5.*p.x)-.32-(b-.5)*.15;
@@ -113,6 +114,7 @@ void main(){
   // A soft violet sky reflection follows the unlit edge of the sphere.
   float moonlight=smoothstep(.25,.92,rim)*(1.-direct);
   color+=mix(vec3(.10,.065,.24),vec3(.055,.27,.32),bounce)*moonlight;
+  color+=vec3(.052,.024,.066)*twilight*(1.-shadow);
   color+=vec3(1.,.68,.33)*limb*smoothstep(-.22,.69,sun)*(1.-.78*shadow);
   if(worldId==0.||worldId==3.){
     float glint=pow(max(0.,dot(n,normalize(sunDir+view))),48.);
@@ -124,14 +126,17 @@ void main(){
 const smooth=(t:number)=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
 
 
-export function createVoyage(nodes:HTMLAnchorElement[],map:HTMLElement){
+export function createVoyage(nodes:HTMLAnchorElement[],map:HTMLElement,onFailure:(message:string)=>void){
   const canvas=document.createElement('canvas');
   const gl=canvas.getContext('webgl2',{alpha:true,antialias:false,powerPreference:'low-power'});
   if(!gl)return;
   const renderer=new WebGLRenderer({canvas,context:gl,alpha:true,antialias:false});
   renderer.setClearColor(0,0);
   let failed=false;
-  renderer.debug.onShaderError=()=>{failed=true};
+  renderer.debug.onShaderError=(context,program,vertex,fragment)=>{
+    failed=true;
+    console.warn('Planet shaders',context.getProgramInfoLog(program),context.getShaderInfoLog(vertex),context.getShaderInfoLog(fragment));
+  };
   const scene=new Scene(), camera=new PerspectiveCamera(34,1,.01,500);
   const sphere=new SphereGeometry(1,64,40);
   const bodies=nodes.map((node,i)=>{
@@ -183,16 +188,9 @@ export function createVoyage(nodes:HTMLAnchorElement[],map:HTMLElement){
   scene.add(dust);
   canvas.className='space-view';canvas.setAttribute('aria-hidden','true');
   document.body.append(canvas);
-  const reduce=matchMedia('(prefers-reduced-motion: reduce)'),small=matchMedia('(max-width: 850px), (max-width: 1024px) and (max-height: 520px)');
-  const depth=document.querySelector<HTMLButtonElement>('#depth')!;
+  const small=matchMedia('(max-width: 850px), (max-width: 1024px) and (max-height: 520px)');
   let enabled=true;
-  depth.onclick=()=>{
-    enabled=!enabled;
-
-    depth.setAttribute('aria-pressed',String(enabled));
-    sync();
-  };
-  const stopped=()=>!enabled||document.hidden||reduce.matches||small.matches||document.body.classList.contains('paused')||failed;
+  const stopped=()=>!enabled||document.hidden||small.matches||document.body.classList.contains('paused')||failed;
   let frame=0,last=0,dirty=true,visible=false,hover=-1;
   type Flight={index:number,start:number,reverse:boolean,commit:()=>void,committed:boolean};
   let trip:Flight|undefined;
@@ -239,9 +237,12 @@ export function createVoyage(nodes:HTMLAnchorElement[],map:HTMLElement){
     visible=!!trip||(!stopped()&&bounds.width>0&&bounds.bottom>0&&bounds.top<innerHeight&&!document.querySelector('#story[open]'));
     if(!visible)for(const b of bodies)b.node.style.translate='';
     canvas.hidden=!visible;
-    depth.hidden=failed||small.matches||reduce.matches||document.body.classList.contains('paused');
+    if(failed)onFailure('3D rendering stopped. Using the 2D map.');
     if(document.body.classList.contains('render-planets')!==visible)document.body.classList.toggle('render-planets',visible);
-    if(visible){dirty=true;frame=requestAnimationFrame(render)}
+    // Retain the rendered frame under overlays without running the GPU loop.
+    if(visible && (trip || !document.querySelector('dialog[open]'))){
+      dirty=true;frame=requestAnimationFrame(render)
+    }
   }
   function render(now:number){
     if(stopped()){sync();return}
@@ -292,20 +293,21 @@ export function createVoyage(nodes:HTMLAnchorElement[],map:HTMLElement){
   });
   const resize=new ResizeObserver(()=>{if(!trip)sync()});
   resize.observe(map);
-  const story=document.querySelector('#story');
-  if(story)new MutationObserver(sync).observe(story,{attributes:true,attributeFilter:['open']});
+  const overlays=new MutationObserver(sync);
+  document.querySelectorAll('dialog').forEach(d=>overlays.observe(d,{attributes:true,attributeFilter:['open']}));
   map.parentElement?.addEventListener('animationend',event=>{
     if(event.target===map.parentElement&&!trip)sync();
   });
   window.addEventListener('resize',()=>{if(trip)restore();sync()});
   window.addEventListener('scroll',()=>{if(!trip)sync()},{passive:true});
   document.addEventListener('visibilitychange',sync);
-  reduce.addEventListener('change',sync);small.addEventListener('change',sync);
+  small.addEventListener('change',sync);
   new MutationObserver(()=>{if(!trip||stopped())sync()}).observe(document.body,{attributes:true,attributeFilter:['class','data-atmosphere']});
   canvas.addEventListener('webglcontextlost',()=>{failed=true;sync()});
   sync();
   return {
     // A new destination or Escape supersedes a pending navigation.
+    setEnabled(value:boolean){enabled=value;sync()},
     stop(){if(trip){restore(false);sync()}},
     fly(index:number,reverse:boolean,commit:()=>void){
       if(trip||stopped()||!map.offsetWidth)return false;

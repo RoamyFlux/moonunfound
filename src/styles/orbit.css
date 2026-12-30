@@ -153,4 +153,3 @@ time {color:#c0e6ee}
   .map-caption {margin-top:18px}
   .observatory {scroll-margin-top:12px}
 }
-@media(prefers-reduced-motion:reduce){.is-enhanced .scene-panel.is-current,.immersive .observatory{animation:none}}

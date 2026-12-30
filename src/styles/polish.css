@@ -47,7 +47,6 @@ body:is(.cutting,.in-flight) #coffee-relay,body[data-dream] #coffee-relay{visibi
 @media(max-height:630px) and (min-width:851px){
  :is([data-atmosphere=home],.immersive) #coffee-relay{width:82px;left:33%;bottom:6svh}
 }
-@media(prefers-reduced-motion:reduce){#coffee-relay.relay{animation:none!important}}
 /* Color stays on the sprites. Give the small lights room to read. */
 :is([data-atmosphere=home],.immersive) #galaxy{opacity:.2}
 :is([data-atmosphere=home],.immersive) #aurora{opacity:.28}

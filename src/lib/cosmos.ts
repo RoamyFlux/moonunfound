@@ -113,7 +113,8 @@ export function planets(){
     const light=Math.max(0,Math.min(1,(sun+.16)/1.05));
     const t=light*light*(3-2*light)*(shadow?.23:1);
     const bounce=Math.max(0,.54*x-.78*y+.32*z);
-    const tone=(.19+albedo*.67)*(.19+.105*bounce+1.03*t);
+    const twilight=Math.max(0,1-Math.abs(sun)/.32);
+    const tone=(.19+albedo*.67)*(.15+.16*bounce+1.06*t+.045*twilight);
     shade=Math.floor((tone+(2*((k+j)%2)+j%2-1.5)*.019)*6);
     temperature=t>.55?2:t<.17?0:1;
     // Each surface has a landmark, echoed in the rotating material.

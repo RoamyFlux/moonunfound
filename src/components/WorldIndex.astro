@@ -19,6 +19,15 @@ const {worlds}=Astro.props;
       </a>
     ))}
   </nav>
+  <button class="pass" data-fragments>◉　Fragments　↗</button>
+  <button class="pass" data-passport>✦　Moon Passport　↗</button>
+  <button class="pass" data-camera>Orbit camera　/　Gallery</button>
+  <details id="guide"><summary>Exploration tips</summary>
+    <p>Choose a planet to land. Visit all six and open your Moon Passport to save your route.</p>
+    <p>Swipe across the text to travel, or use the arrow keys. Press Escape to go back.</p>
+    <p>Try petting Pixel three times, look for a faint moon, or find the 23:48 ticket in Horizon.</p>
+  </details>
+  <p id="flight-log"></p>
 </dialog>
 <style>
   :global(html:has(#world-index[open])){overflow:hidden}
@@ -35,6 +44,7 @@ const {worlds}=Astro.props;
   #index-count,small{font:12px/1.45 var(--mono);color:#acbfce}
   form{margin-left:auto}
   button{width:44px;height:44px;border:0;border-radius:50%;background:none;color:var(--muted);font:24px var(--sans);cursor:pointer}
+  button.pass{width:100%;border-radius:8px;font:13px var(--mono);color:#ffdf99;border-top:1px solid #aecfea20}
   button:hover{color:white;background:#abcfff0d}
   nav{display:grid;gap:2px;margin-top:8px}
   a{display:grid;grid-template-columns:64px 1fr 18px;align-items:center;gap:12px;
@@ -61,8 +71,6 @@ const {worlds}=Astro.props;
     small{font-size:10px}
     canvas{width:48px;height:24px}
   }
-  @media(prefers-reduced-motion:no-preference){
     dialog[open]{animation:open-index .23s ease-out}
     @keyframes open-index{from{opacity:0;translate:0 14px}}
-  }
 </style>

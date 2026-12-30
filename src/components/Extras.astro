@@ -1,0 +1,53 @@
+---
+const art=import.meta.glob<string>('../sketchbook/{*,photos/*,notes/*}.{png,webp,jpg,jpeg,PNG,JPG,JPEG,WEBP}',{eager:true,query:'?url',import:'default'});
+---
+<dialog class="night" id="passport" aria-label="Moon Passport">
+  <form method="dialog"><button aria-label="Close passport">×</button></form>
+  <small>Moon Passport</small>
+  <canvas width="960" height="1080" aria-label="Your travel stamps"></canvas>
+  <label>Traveler <input id="traveler" placeholder="Visitor" autocomplete="off" maxlength="20" /></label>
+  <p id="stamp-status" role="status"></p>
+  <button id="print-pass">Save PNG ↓</button>
+</dialog>
+<dialog id="desk" class="night" aria-labelledby="desk-title">
+  <form method="dialog"><button aria-label="Leave the desk">×</button></form>
+  <small>Roamy’s studio</small><h2 id="desk-title"></h2>
+  <section id="terminal" hidden>
+    <pre id="screen" role="log"></pre>
+    <form id="prompt"><label for="command">roamy ~ $</label><input id="command" aria-label="Command" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40" placeholder="help" /><button>↵</button></form>
+    <div class="desk-tools">{['whoami','projects','pixel','sky','clear'].map(cmd=><button data-cmd={cmd}>{cmd}</button>)}</div>
+  </section>
+  <section id="sketchbook" hidden>
+    <div id="leaves">
+      <figure>
+        <svg viewBox="0 0 320 144" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2">
+          <path d="M111 92Q100 73 103 31L130 56Q156 44 182 54L213 30Q219 72 210 94Q187 123 152 117Q121 115 111 92ZM100 30l8 63m21-36q24-11 53-1M122 80l-34-7m36 15-39 2m107-8 34-9m-34 16 39 6M152 91l6 4 6-5m-6 6q-7 9-13 2m13-2q6 9 13 2"/>
+          <path d="M130 78l9 1m35 0 10-2" stroke-width="6"/><path d="M243 20v27m-10-14h21M62 59v17m-7-9h14"/>
+        </svg>
+        <figcaption>01　 Pixel, just before a nap.</figcaption>
+      </figure>
+      <figure hidden>
+        <svg viewBox="0 0 320 144" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M77 97Q153 12 246 79Q176 92 77 97ZM111 64Q121 23 158 25Q193 21 211 57M79 98Q150 124 246 79M110 69Q134 18 164 28M126 110l-16 22m77-26 13 24M51 37h25M64 24v25m191 59h14m-7-7v14"/>
+          <circle cx="124" cy="84" r="4"/><circle cx="155" cy="81" r="4"/><circle cx="187" cy="78" r="4"/>
+        </svg>
+        <figcaption>02　 A little ride home.</figcaption>
+      </figure>
+      {Object.keys(art).sort().map(file=><figure hidden><img loading="lazy" src={art[file]} alt={file.split('/').pop()!.replace(/\.[^.]+$/,'').replaceAll('-',' ')} /></figure>)}
+    </div>
+    <div class="desk-tools"><button id="flip-left" aria-label="Previous sketch">←</button><output id="sheet-count"></output><button id="flip-right" aria-label="Next sketch">→</button></div>
+  </section>
+  <section id="bay" hidden>
+    <canvas width="136" height="99" aria-label="The bay outside the studio"></canvas>
+    <div class="desk-tools"><button id="bay-weather">Rain</button><span id="bay-clock"></span></div>
+  </section>
+  <section id="brew" hidden>
+    <svg id="cup" aria-hidden="true" viewBox="0 0 36 32" shape-rendering="crispEdges">
+      <path class="vapor" fill="#bfe5f4" d="M12 9V5h2V1h1v5h-2v3zm6 0V6h2V2h1v5h-2v2z"/>
+      <path fill="#c6896a" d="M5 12h21v1h6v2h2v7h-2v2h-7v2h-3v2H9v-2H7v-2H5zm21 4v5h5v-5z" fill-rule="evenodd"/>
+      <path fill="#f7d99f" d="M5 12h17v13H8v-2H5zm-3 17h28v2H2z"/>
+      <path fill="#28364d" d="M13 15h3v1h-2v4h3v1h-4v-1h-1v-4h1z"/>
+    </svg><p id="brew-note" role="status"></p>
+    <button id="pour">Grind beans</button>
+  </section>
+</dialog>

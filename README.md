@@ -97,3 +97,67 @@ The planet shader and camera are in `src/lib/voyage.ts`. The renderer projects t
 - Choose Stars to revisit the constellation view. Both views share the selection. No new image files are required.
 
 The home sky uses the orbital horizon in `src/lib/cosmos.ts`. The room in `src/lib/studio.ts` uses a 240 × 160 pixel grid. Match the object locations in `src/components/Landings.astro` when moving furniture.
+
+### Studio and Moon Passport
+
+Export artwork from Krita as PNG, JPEG or WebP into `src/sketchbook/`. Use
+`src/sketchbook/photos/` for photographs and `src/sketchbook/notes/` for scanned notes.
+Files in these folders are published on the next build. Use descriptive filenames
+with hyphens for alt text and remove private metadata before adding photos.
+The two built-in sketches are drawn inline in `src/components/Extras.astro`.
+
+Open Worlds → Moon Passport. The optional nickname, route and discoveries stay
+in this browser. All six visits unlock a 960 × 1080 PNG. The hidden moon is a bonus.
+The terminal accepts only the built-in fictional commands and runs no shell commands.
+Sky colors follow local time. Rain is simulated and a manual change takes priority
+until the page is reloaded.
+
+### Memory Update
+
+Open the camera beside the map, press C, or choose Orbit camera in Worlds.
+The camera composes a print from the planet canvases, the current studio or
+Horizon. Sky events remain available as illustrations for 45 seconds.
+The 12-frame JPEG roll and visit log use local browser storage. Orbit coordinates
+are fictional. The site never requests camera or location access. Clearing site
+data removes these memories, so download favorite frames first.
+
+The 23:48 ticket in Horizon opens The Last Train. Sky settings → Battery saver
+pauses motion and 3D until switched off. Turning Battery saver off restores the previous motion setting. Turning Motion
+on directly exits Battery saver. The system reduced-motion preference is the
+default unless a visitor explicitly enables Motion on this site.
+The social card is generated at build time from the original signature. Update
+the absolute image URL in Base.astro when moving to a custom domain.
+
+### Somewhere Beyond
+
+Sky settings → Sound starts muted on every load. Music, atmosphere and effects
+have independent levels saved in this browser. The two public-domain loops are
+Night Lab and Quiet Library from [Puzzle Loops Vol. 1 by yema7582](https://yema7582.itch.io/puzzle-loops-vol1).
+See public/audio/LICENSE.txt for the original CC0 1.0 dedication. The site uses
+the original Ogg files and a mono 22.05 kHz WAV fallback converted from the
+author's stereo WAVs. Audio starts only on request.
+
+Season follows the Northern Hemisphere calendar by default. Use Sky settings
+to preview any season or watch the eclipse. The automatic eclipse counts five
+minutes of visible map time with motion enabled. Fragments is an optional
+planet, also accessible from Worlds and Archive.
+
+#### Krita export guide
+
+Keep layered .kra files outside the public website. Export transparent sRGB PNGs
+to src/art/roamy/ on a square 512 × 512 canvas. Keep the two antenna tips at
+roughly (187, 74) and (351, 74) for the reactive cyan and yellow lights.
+
+| File | Pose | Placement |
+| --- | --- | --- |
+| orbit.png | Sitting, legs dangling | Home planet |
+| skate.png | Skating through space | Star map |
+| sleep.png | Asleep beside Pixel | Home greeting |
+| train.png | Looking out the window | Last Train carriage |
+
+Export 1200 × 900 PNGs to src/art/fragments/ for the four blank prints.
+Use coffee.png for the late-night desk, signal.png for the learning log,
+room.png for MoonRoom and station.png for the commute. Extra PNG, JPG, JPEG
+or WebP files with lowercase extensions become additional pages, with their
+filenames as titles. Strip personal metadata before publishing. To change
+the draft captions or eclipse line, edit src/components/Beyond.astro.

@@ -8,7 +8,7 @@ import Sky from '../components/Sky.astro';
 interface Props { title?: string; description?: string; }
 const {
   title = 'moonunfound — Roamy’s digital universe',
-  description = 'A small universe about programming, creativity, and Roamy’s journey as a systems engineering student.'
+  description = 'Explore Roamy’s pixel art universe, from coding projects and sketches to a night train through Japan. Visit six planets and collect a Moon Passport.'
 } = Astro.props;
 ---
 <!doctype html>
@@ -21,13 +21,27 @@ const {
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     {Astro.url.pathname==='/' && <script is:inline>
       try {
-        if ((!location.hash || location.hash === '#home') && !matchMedia('(prefers-reduced-motion: reduce)').matches &&
-            localStorage.getItem('sky-paused') !== 'true' && !localStorage.getItem('moonunfound-origin')) {
+        if ((!location.hash || location.hash === '#home') &&
+            (!matchMedia('(prefers-reduced-motion: reduce)').matches || localStorage.getItem('moon-motion-override')==='true') &&
+            localStorage.getItem('moon-eco') !== 'true' && localStorage.getItem('sky-paused') !== 'true' && !localStorage.getItem('moonunfound-origin')) {
           document.documentElement.classList.add('prelude');
           setTimeout(() => document.documentElement.classList.remove('prelude'), 4000);
         }
       } catch {}
     </script>}
+    {Astro.url.pathname.startsWith('/404') ? <meta name="robots" content="noindex"/> : <>
+      <link rel="canonical" href={new URL(Astro.url.pathname,Astro.site)} />
+      <meta property="og:url" content={new URL(Astro.url.pathname,Astro.site)} />
+    </>}
+    <meta property="og:site_name" content="moonunfound" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content="https://moonunfound.vercel.app/orbit.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Moonunfound eclipse over a starry cyan horizon" />
+    <meta name="twitter:card" content="summary_large_image" />
     <title>{title}</title>
   </head>
   <body>

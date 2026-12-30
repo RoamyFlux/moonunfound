@@ -1,0 +1,38 @@
+---
+import mark from '../../public/brand/essential-on-dark.svg?raw';
+const art=import.meta.glob<string>('../art/fragments/*.{png,jpg,jpeg,webp}',{eager:true,import:'default',query:'?url'});
+const pages=[
+ ['01','After hours','A cup of coffee, Krita open, and one more line to fix before I sleep.','coffee'],
+ ['02','Learning in public','I started with HTML and Git. Now I’m curious about how signals travel and how to keep them safe.','signal'],
+ ['03','A room of my own','MoonRoom started with a window. I wanted to make a place where I could change the weather.','room'],
+ ['04','On the way home','A skateboard, a quiet station, a house by the rice fields. Little things I want in my future.','station']
+];
+---
+<dialog id="fragments" class="memory" aria-label="Fragments">
+ <header><span>Fragments　/　Personal archive</span><form method="dialog"><button aria-label="Close Fragments">×</button></form></header>
+ <div id="fragment-pages" aria-live="polite">
+  {pages.map(([n,title,text,slug],i)=><article hidden={i!==0}>
+   <div class="paper">{art['../art/fragments/'+slug+'.png'] && <img src={art['../art/fragments/'+slug+'.png']} alt={title}/>}</div>
+   <div><small>✦　{n}</small><h2>{title}</h2><p>{text}</p></div>
+  </article>)}
+  {Object.entries(art).filter(([path])=>!pages.some(p=>path.endsWith('/'+p[3]+'.png'))).map(([path,url])=>{
+    const title=path.split('/').pop()!.replace(/\.[^.]+$/,'').replaceAll('-',' ');
+    return <article hidden><div class="paper"><img loading="lazy" src={url} alt={title}/></div><div><small>✦　From my desk</small><h2>{title}</h2></div></article>
+  })}
+ </div>
+ <div class="film"><button id="older" aria-label="Previous fragment">← Prev</button><span id="page-number"></span><button id="newer" aria-label="Next fragment">Next →</button></div>
+</dialog>
+<dialog id="eclipse" aria-label="The moonunfound eclipse">
+ <div class="corona"><Fragment set:html={mark}/></div>
+ <p>Somewhere between who I am<br/>and who I’m becoming.</p>
+ <form method="dialog"><button>Back to orbit ↗</button></form>
+</dialog>
+<dialog id="mixer" class="memory" aria-label="Sound settings">
+ <header><span>Sound　/　Moonunfound</span><form method="dialog"><button aria-label="Close sound settings">×</button></form></header>
+ <div class="film"><button id="listen" aria-pressed="false">Enable sound</button>
+ <select id="score" aria-label="Background music"><option value="night_lab">Night Lab</option><option value="quiet_library">Quiet Library</option></select></div>
+ <audio preload="none" loop id="bgm"></audio>
+ {['Music','Atmosphere','Effects'].map((name,i)=><label>{name}<input type="range" min="0" max="100" value={[26,36,35][i]}/><output/></label>)}
+ <p id="audio-state" role="status"></p>
+ <a href="https://yema7582.itch.io/puzzle-loops-vol1" target="_blank" rel="noopener noreferrer">Puzzle Loops Vol. 1 · yema7582 · CC0 ↗</a>
+</dialog>

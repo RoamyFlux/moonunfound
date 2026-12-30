@@ -1,0 +1,6 @@
+---
+const drawings=import.meta.glob<string>('../art/roamy/*.png',{eager:true,import:'default',query:'?url'});
+const {pose}=Astro.props;
+const image=drawings['../art/roamy/'+pose+'.png'];
+---
+{image && <span class={'roamy-art pose-'+pose} aria-hidden="true"><img src={image} alt=""/><i/><b/></span>}

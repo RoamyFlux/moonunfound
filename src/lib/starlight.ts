@@ -36,7 +36,7 @@ export function signalFromOrbit(){
  if(!relay.width)return ()=>{};
  return ()=>{
   const tower=document.querySelector('[data-object="8"]')!.getBoundingClientRect();
-  if(!tower.width||tower.top>innerHeight||matchMedia('(prefers-reduced-motion: reduce)').matches||document.body.classList.contains('paused'))return;
+  if(!tower.width||tower.top>innerHeight||document.body.classList.contains('paused'))return;
   const ax=relay.left+relay.width/2,ay=relay.bottom;
   const bx=tower.left+tower.width/2,by=tower.top+tower.height/2;
   for(const side of [-1,1]){

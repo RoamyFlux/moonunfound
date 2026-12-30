@@ -4,9 +4,8 @@ export function initPixel(cat:HTMLButtonElement){
   const gaze=cat.querySelector<SVGGElement>('.gaze')!;
   const heart=cat.querySelector<SVGPathElement>('.love')!;
   const planets=Array.from(document.querySelectorAll<HTMLElement>('.orbit-dot'));
-  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const body=document.body;
-  const quiet=()=>reduced.matches||body.classList.contains('paused');
+  const quiet=()=>body.classList.contains('paused');
   const busy=()=>document.hidden||body.classList.contains('in-flight')||!!document.querySelector('dialog[open]');
   const route=[2,0,5,3,1];
   let stop=0,frame=0,updated=0,last=0,launch=0,next=0,idle=0,reset=0,look=0;
@@ -14,10 +13,32 @@ export function initPixel(cat:HTMLButtonElement){
   let from={x:0,y:0};
   let pets=0,previous=0;
 
+  let trip=0,returnTimer=0,lastWorld='';
+  function travel(){
+    const world=body.dataset.atmosphere||'home';
+    const dest=space?body:document.querySelector<HTMLElement>('#'+world+' .eyebrow');
+    const follow=!space&&world!=='home'&&world!=='about'&&dest;
+    const host=space?body:follow||perch;
+    if(host!==cat.parentElement)host.append(cat);
+    cat.classList.toggle('traveling',!!follow);
+    if(lastWorld===world)return;
+    lastWorld=world;
+    clearTimeout(returnTimer);cat.classList.remove('away');
+    if(follow&&++trip%2===0){
+      if(!quiet())cat.classList.add('away');
+      returnTimer=window.setTimeout(()=>{
+        cat.classList.remove('away');
+        if(!busy()&&!space)document.dispatchEvent(new Event('pixel-gift'));
+      },quiet()?300:2400);
+    }
+  }
   function wake(){
     clearTimeout(idle);
     sleeping=false;
     cat.classList.remove('asleep');
+    if(body.dataset.phase==='night' && !space && !cat.matches(':hover,:focus-visible') && (!previous||performance.now()-previous>1200)){
+      sleeping=true;cat.classList.add('asleep');return;
+    }
     if(quiet()||busy())return;
     idle=window.setTimeout(()=>{
       sleeping=true;
@@ -78,6 +99,8 @@ export function initPixel(cat:HTMLButtonElement){
       cat.style.transform='';
       stop=0;
     }
+    travel();
+    if(space)cat.classList.remove('away');
     cat.title=space&&!quiet()?'Pet Pixel and send him to another planet':'Pet Pixel';
     cat.setAttribute('aria-label',cat.title);
     wake();
@@ -96,6 +119,7 @@ export function initPixel(cat:HTMLButtonElement){
   }
   cat.onclick=()=>{
     wake();
+    sleeping=false;cat.classList.remove('asleep');
     clearTimeout(reset);
     cat.classList.add('petted');
     const now=performance.now();
@@ -122,9 +146,8 @@ export function initPixel(cat:HTMLButtonElement){
   for(const event of ['keydown','pointerdown'])window.addEventListener(event,wake);
   window.addEventListener('resize',sync);
   document.addEventListener('visibilitychange',sync);
-  reduced.addEventListener('change',sync);
   const observer=new MutationObserver(sync);
-  observer.observe(body,{attributes:true,attributeFilter:['class','data-atmosphere']});
+  observer.observe(body,{attributes:true,attributeFilter:['class','data-atmosphere','data-phase']});
   document.querySelectorAll('dialog').forEach(d=>observer.observe(d,{attributes:true,attributeFilter:['open']}));
   sync();
 }

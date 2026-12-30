@@ -1,0 +1,29 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Lost in Orbit — moonunfound" description="This signal drifted beyond the map. Return to Roamy’s universe.">
+  <section>
+    <svg viewBox="0 0 150 80" width="155" aria-hidden="true" shape-rendering="crispEdges">
+      <path stroke="#87eef1" stroke-width="2" d="M58 31V16h-9m40 15V12h10" fill="none"/>
+      <path fill="#83f7ed" d="M44 12h8v8h-8z"/><path fill="#ffda8e" d="M98 8h8v8h-8z"/>
+      <path fill="#9cdaec" d="M48 48V33h9v-9h34v9h9v15z"/>
+      <path fill="#275171" d="M53 47v-9h9v-9h23v9h10v9z"/>
+      <path fill="#eee9ee" d="M23 48h102v6h10v6H13v-6h10z"/>
+      <path fill="#47718b" d="M24 60h100v6H24z"/>
+      {Array.from({length:5},(_,i)=><rect x={30+i*20} y="55" width="8" height="6" fill={i%2?'#90f7fa':'#ffdc95'}/>)}
+    </svg>
+    <small>404　 /　 Signal lost</small>
+    <h1>Lost in Orbit</h1>
+    <p>Even Pixel couldn’t find this page.</p>
+    <a href="/">← Back to the star map</a>
+  </section>
+</Base>
+<style>
+ section{min-height:69svh;display:grid;justify-items:center;align-content:center;text-align:center;padding:32px 14px;gap:18px}
+ small,a{font:14px var(--mono);color:var(--cyan)}
+ h1{font:600 clamp(36px,7vw,90px)/1 var(--sans);letter-spacing:-.05em;margin:0}
+ p{color:var(--muted);margin:0}
+ a{padding:15px;color:var(--yellow)}
+ :global(body:not(.paused)) svg{animation:float-ufo 4s ease-in-out infinite alternate}
+ @keyframes float-ufo{to{translate:0 -9px;rotate:-5deg}}
+</style>

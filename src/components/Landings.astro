@@ -10,12 +10,16 @@ const pages = entry.split('---').slice(2).join('---').trim().split(/\n\s*\n/);
         <canvas id="studio" width="240" height="160" aria-label="Roamy’s studio overlooking a moonlit bay and the last train on the shore"></canvas>
         <canvas class="handwritten-sky" width="360" height="210" aria-hidden="true" hidden></canvas>
         <div class="beacon" aria-hidden="true"></div>
-        {(['Code','Drawing','Skate','Rain','Desk lamp','Pixel','Coffee mug','Cybersecurity','Telecommunications'] as const).map((name,i)=>{
+        {(['Terminal','Sketchbook','Skate','Rain','Desk lamp','Pixel','Coffee mug','Cybersecurity','Telecommunications'] as const).map((name,i)=>{
           const [x,y]=[[57,87],[152,130],[18,72],[173,24],[191,84],[156,89],[26,130],[108,110],[200,41]][i];
           return <button class="spot" data-object={i} style={`left:${x/2.4}%;top:${y/1.6}%`} aria-label={name} data-label={name}></button>
         })}
       </div>
-      <p class="scene-note" id="room-note" role="status"></p>
+      <div class="desk-tools studio-links">
+        <button data-desk="terminal">Terminal</button><button data-desk="sketchbook">Sketchbook</button>
+        <button data-desk="bay">Window</button><button data-desk="brew">Brew</button>
+      </div>
+      <p class="scene-note" id="room-note"  role="status"></p>
     </div>
     <div class="tools" aria-label="Explore my interests">
       {['Code','Drawing','Skate'].map((title,i)=><button data-shape={i} aria-pressed={i===0}>{title}</button>)}
@@ -46,7 +50,8 @@ const pages = entry.split('---').slice(2).join('---').trim().split(/\n\s*\n/);
   </div>
   <div class="destination" data-place="now" hidden>
     <canvas id="rail-ink" class="handwritten-sky" width="360" height="210" aria-hidden="true" hidden></canvas>
-    <canvas id="rail" width="960" height="640" aria-label="Night train window looking out over mountains, rice fields and a passing town"></canvas>
+    <button id="ticket" aria-label="Board the last train" title="Board the last train">23:48　↗</button>
+    <canvas id="rail" width="960" height="640" aria-label="A night train through Japan, from Mount Fuji and rice fields to a neon skyline and back"></canvas>
     <div class="tools"><button id="ride">Stop train</button><label>Journey <input type="range" id="track" min="0" max="1000" value="0" aria-label="Position along the railway"/></label></div>
   </div>
 </div>

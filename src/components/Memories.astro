@@ -1,0 +1,26 @@
+---
+import RoamyArt from './RoamyArt.astro';
+---
+<dialog id="camera"  class="memory" aria-label="Orbit camera">
+  <header><span>MU–06 / Orbit camera</span><form method="dialog"><button aria-label="Close camera">×</button></form></header>
+  <section id="finder">
+    <canvas width="768" height="512" aria-label="Photo preview"></canvas>
+    <div class="film">{['Natural','Pixel','Mono','Vintage'].map((name,i)=><button data-film={i} aria-pressed={i===0}>{name}</button>)}</div>
+    <div class="film">
+      <label>Lens <select id="lens" aria-label="Choose subject"></select></label>
+      <button id="snap" aria-label="Take photo" title="Take photo"></button>
+      <button id="album">Gallery</button>
+    </div>
+  </section>
+  <section id="album-view" hidden>
+    <div class="film"><button id="resume-camera">← Camera</button><span>On this device</span></div>
+    <div id="prints"></div>
+  </section>
+  <p role="status" id="film-note"></p>
+</dialog>
+<dialog id="carriage" class="memory" aria-label="The Last Train">
+  <header><span>23:48　/　The Last Train</span><form method="dialog"><button aria-label="Leave train">×</button></form></header>
+  <RoamyArt pose="train"/>
+  <canvas width="960" height="640" aria-label="Rain on the train window, hot coffee and a moonlit valley"></canvas>
+  <div class="film"><button id="glass" aria-pressed="true">Rain</button><button id="train-pause">Pause</button><button data-camera>Take photo</button></div>
+</dialog>

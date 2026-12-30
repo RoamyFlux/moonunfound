@@ -15,7 +15,6 @@ export function initOrigin(nodes:HTMLAnchorElement[]){
   const canvas=dialog.querySelector('canvas')!;
   const sign=dialog.querySelector<HTMLElement>('.origin-sign')!;
   const replay=document.querySelector<HTMLButtonElement>('#replay-origin')!;
-  const motion=matchMedia('(prefers-reduced-motion: reduce)');
   const root=document.documentElement;
   const ctx=canvas.getContext('2d');
   if(!ctx||!dialog.showModal){root.classList.remove('prelude');return}
@@ -34,11 +33,10 @@ export function initOrigin(nodes:HTMLAnchorElement[]){
   window.addEventListener('hashchange',finish);
   window.addEventListener('pagehide',finish);
   function preferences(){
-    replay.hidden=motion.matches||document.body.classList.contains('paused');
+    replay.hidden=document.body.classList.contains('paused');
     if(replay.hidden)finish();
   }
   preferences();
-  motion.addEventListener('change',preferences);
   new MutationObserver(preferences).observe(document.body,{attributes:true,attributeFilter:['class']});
   function play(){
     if(dialog.open||replay.hidden)return;
