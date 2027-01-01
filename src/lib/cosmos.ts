@@ -19,14 +19,23 @@ function clouds(x:number,y:number,n=6){
   }
   return h;
 }
-export function galaxy(canvas:HTMLCanvasElement){
+// Yield between bands on the main thread. Keep the same pixel coordinates.
+export function galaxy(canvas:HTMLCanvasElement,schedule?:(job:()=>void)=>void){
+ const rows=galaxyRows(canvas);
+ function advance(){if(!rows.next().done)schedule!(advance)}
+ if(schedule)advance();else for(const _ of rows){ /* synchronous audit */ }
+}
+function* galaxyRows(canvas:HTMLCanvasElement){
   const w=1000,h=650;
   canvas.width=w;canvas.height=h;
   const ctx=canvas.getContext('2d')!;
   const pixels=ctx.createImageData(w,h),data=pixels.data;
-  for(let j=0,k=0;j<h;j++) for(let i=0;i<w;i++,k+=4){
+  const wave=Float64Array.from({length:w},(_,i)=>.077*Math.sin(i/w*8));
+  for(let j=0,k=0;j<h;j++){
+   if(j&&j%24===0)yield;
+   for(let i=0;i<w;i++,k+=4){
     const x=i/w,y=j/h;
-    const path=y+1.02*x-1.18+.077*Math.sin(x*8);
+    const path=y+1.02*x-1.18+wave[i];
     if(Math.abs(path)>.7)continue;
     const a=clouds(x*5+14,y*4,4)-.5;
     const b=clouds(x*6+39,y*3,4)-.5;
@@ -38,6 +47,7 @@ export function galaxy(canvas:HTMLCanvasElement){
     const hue=Math.min(1,Math.max(0,.52+2*b+3*d));
     data[k]=light*(68+268*hue);data[k+1]=light*(317-138*hue);data[k+2]=light*445;
     data[k+3]=255;
+  }
   }
   ctx.putImageData(pixels,0,0);
 }

@@ -8,7 +8,14 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "preview:file": "astro build && node scripts/preview-file.mjs"
+    "preview:file": "astro build && node scripts/preview-file.mjs",
+    "bench": "node scripts/bench.mjs",
+    "audit:home": "node scripts/audit.mjs",
+    "wasm:rust": "sh scripts/rust.sh",
+    "wasm:blood": "sh scripts/blood.sh",
+    "test": "node --test scripts/test.mjs",
+    "test:browser": "sh scripts/compare-home.sh",
+    "verify:build": "node scripts/verify-build.mjs"
   },
   "dependencies": {
     "astro": "5.18.2",

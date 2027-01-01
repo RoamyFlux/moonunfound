@@ -1,0 +1,19 @@
+namespace particles
+
+@export("ping")
+pub fn ping(n: u32) -> u32 { n }
+
+@export("step")
+pub fn step(mut p: [f64], g: f64, spin: f64, dt: f64) {
+    loop (i: u64 = 0) {
+        if i + 3 >= p.len() { break }
+        let x = p[i]
+        let y = p[i + 1]
+        let force = g / (0.12 + x * x + y * y)
+        p[i + 2] = p[i + 2] - (x * force + y * spin) * dt
+        p[i + 3] = p[i + 3] + (x * spin - y * force) * dt
+        p[i] = x + p[i + 2] * dt
+        p[i + 1] = y + p[i + 3] * dt
+        continue(i + 4)
+    }
+}

@@ -20,7 +20,7 @@ function visit(dir) {
       html = html.replace(/<script type="module" src="([^"]+)"><\/script>/g, (_, src) => {
         const entry=join(dirname(file),src);
         // Safari blocks relative module requests on file://. Bundle the lazy planet module as a data URL.
-        const code=readFileSync(entry,'utf8').replace(/import\("\.\/(voyage\.[\w-]+\.js)"\)/g, (_,fileName)=>{
+        const code=readFileSync(entry,'utf8').replace(/import\("\.\/((?:voyage|japan)\.[\w-]+\.js)"\)/g, (_,fileName)=>{
           const module=readFileSync(join(dirname(entry),fileName)).toString('base64');
           return 'import("data:text/javascript;base64,'+module+'")';
         });

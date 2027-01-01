@@ -1,0 +1,27 @@
+<!doctype html><meta charset="utf-8"><title>Moonunfound frame audit</title>
+<style>iframe{width:1180px;height:650px;border:0}body{background:#111;color:white}</style>
+<pre id="log"></pre>
+<script type="module">
+const log=document.querySelector('#log');
+for(let i=0;i<12;i++){
+ const url=[0,3].includes(i%4)?'/before/':'/';
+ const f=document.createElement('iframe');
+ const loaded=new Promise(resolve=>f.onload=resolve);
+ const start=performance.now();
+ f.src=url;
+ document.body.append(f);
+ await loaded;
+ const load=performance.now()-start;
+ const deltas=[];
+ let last=start;
+ while(last-start<1500){
+  await new Promise(resolve=>requestAnimationFrame(resolve));
+  const t=performance.now();
+  deltas.push(t-last);
+  last=t;
+ }
+ log.textContent+=[i,url,load,Math.max(...deltas),deltas.length,Math.max(...deltas.slice(1))].join(' ')+'\n';
+ f.remove();
+}
+log.textContent+='finished';
+</script>

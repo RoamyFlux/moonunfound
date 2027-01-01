@@ -21,6 +21,7 @@ const {worlds}=Astro.props;
   </nav>
   <button class="pass" data-fragments>◉　Fragments　↗</button>
   <button class="pass" data-passport>✦　Moon Passport　↗</button>
+  <a class="lab-link" href="/lab/">Lab　/　MoonCore Playground　↗</a>
   <button class="pass" data-camera>Orbit camera　/　Gallery</button>
   <details id="guide"><summary>Exploration tips</summary>
     <p>Choose a planet to land. Visit all six and open your Moon Passport to save your route.</p>
@@ -45,6 +46,7 @@ const {worlds}=Astro.props;
   form{margin-left:auto}
   button{width:44px;height:44px;border:0;border-radius:50%;background:none;color:var(--muted);font:24px var(--sans);cursor:pointer}
   button.pass{width:100%;border-radius:8px;font:13px var(--mono);color:#ffdf99;border-top:1px solid #aecfea20}
+  a.lab-link{display:flex;justify-content:center;min-height:44px;padding:0;border-top:1px solid #aecfea20;color:var(--cyan);font:13px var(--mono)}
   button:hover{color:white;background:#abcfff0d}
   nav{display:grid;gap:2px;margin-top:8px}
   a{display:grid;grid-template-columns:64px 1fr 18px;align-items:center;gap:12px;

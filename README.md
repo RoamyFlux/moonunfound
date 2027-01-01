@@ -1,6 +1,6 @@
 # moonunfound — a personal observatory
 
-Roamy's personal website. V0.7: a fully English, non-linear constellation with six interactive orbits, using Astro, TypeScript, HTML, and CSS.
+Roamy's personal website. Explore six interactive worlds in English and run particle simulations in MoonCore Playground. Astro builds static pages. TypeScript coordinates the sky, pixel art, Canvas 2D and optional Three.js scenes.
 
 ## Open and develop the site
 
@@ -14,6 +14,33 @@ Open http://127.0.0.1:4322/. Press Ctrl+C to stop the development server.
 ## Vercel
 
 Import this repository with the Astro preset and keep the repository root as the project root. Run `npm run build` and serve `dist/`. The site is static and requires no environment variables.
+
+Keep both precompiled WASM files under `public/lab/` in Git. The Vercel build needs neither a Rust nor a Blood compiler. Only the contents of `dist/` should be served. Never use `preview/` as the output directory.
+
+## MoonCore Playground
+
+Open **Worlds → Lab / MoonCore Playground** or go to `/lab/`. TypeScript runs by default. Selecting Rust or Blood loads the corresponding WebAssembly module on demand. Compare engines loads both. The main map does not import the simulation. If a module cannot load, the playground can still run TypeScript.
+
+- `src/pages/lab.astro` contains the standalone English interface.
+- `src/lab/` contains the reference kernel, shared memory adapter and animation loop.
+- `lab/particles.rs` and `lab/blood/` contain the native source code.
+- [MoonCore guide](docs/MoonCore.md) covers local compilers and exercises in Spanish.
+- [Performance report](docs/Rendimiento.md) explains measurements and limitations in Spanish.
+
+## Pre-push checks
+
+Use Node 26 for the test and benchmark scripts that import TypeScript directly. Run these commands from the repository root.
+
+```sh
+npm run check
+npm test
+npm run build
+npm run verify:build
+npm run bench
+npm run preview
+```
+
+The build check verifies the lab binaries, scans the production output for accidental test files and checks that the home page stays independent of MoonCore. For browser regression tests, see the performance report. After any future preview deployment, verify that both `/lab/rust.wasm` and `/lab/blood.wasm` return HTTP 200 and `application/wasm`, then use Compare engines.
 
 ## Project structure
 

@@ -1,4 +1,4 @@
-import { japan } from './japan';
+import type { japan } from './japan';
 // A looping night ride. Layers repeat at different speeds to create depth.
 export function railway(canvas:HTMLCanvasElement){
  const c=canvas.getContext('2d')!,button=document.querySelector<HTMLButtonElement>('#ride')!;
@@ -6,13 +6,15 @@ export function railway(canvas:HTMLCanvasElement){
  const slider=document.querySelector<HTMLInputElement>('#track')!;
  let distance=0,active=false,run=true,frame=0,last=0;
  const random=(i:number)=>Math.abs(Math.sin(i*7397.4)*871.42)%1;
+ let loading=false;
  let panorama:ReturnType<typeof japan>|undefined;
  c.imageSmoothingEnabled=false;
  function draw(){
-  panorama??=japan(ink);
+  if(!panorama)return;
   c.drawImage(panorama(distance),0,0,canvas.width,canvas.height);
   const location=distance<.16||distance>.70?'Countryside':distance<.29||distance>.56?'Outskirts':'City';
-  slider.setAttribute('aria-valuetext',location+' · '+Math.round(distance*100)+'%');
+  const label=location+' · '+Math.round(distance*100)+'%';
+  if(slider.getAttribute('aria-valuetext')!==label)slider.setAttribute('aria-valuetext',label);
  }
  const car=document.querySelector<HTMLDialogElement>('#carriage')!;
  const glass=car.querySelector('canvas')!.getContext('2d')!;
@@ -73,12 +75,21 @@ export function railway(canvas:HTMLCanvasElement){
  }
  function sync(){
   cancelAnimationFrame(frame);button.hidden=still();button.textContent=run?'Stop train':'Start train';
-  if(!active)return;
+  if(!active||document.hidden)return;
+  if(!panorama){
+   if(!loading){
+    loading=true;
+    import('./japan').then(({japan})=>{panorama=japan(ink);sync()}).catch(()=>{
+     loading=false;button.hidden=false;button.textContent='Retry landscape';
+    });
+   }
+   return;
+  }
   pause.hidden=still();pause.textContent=rolling?'Pause':'Resume';
   draw();if(car.open)interior();last=performance.now();
   if((car.open?rolling:run)&&!still()&&!document.hidden&&(inView||car.open)&&!document.querySelector("dialog[open]:not(#carriage)"))frame=requestAnimationFrame(loop)
  }
- button.onclick=()=>{run=!run;sync()};
+ button.onclick=()=>{if(panorama)run=!run;sync()};
  slider.oninput=()=>{run=false;distance=Number(slider.value)/1000;sync()};
  const covers=new MutationObserver(sync);
  document.querySelectorAll('dialog:not(#carriage)').forEach(d=>covers.observe(d,{attributes:true,attributeFilter:['open']}));

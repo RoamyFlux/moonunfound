@@ -96,7 +96,8 @@ export function initLandings(){
  placeDescription();
  stacked.addEventListener('change',placeDescription);
  const train=railway(get<HTMLCanvasElement>('#rail'));
- const room=studio(get('#studio')),model=get<HTMLCanvasElement>('#model'),render=workshop(model);
+ const room=studio(get('#studio')),model=get<HTMLCanvasElement>('#model'),setupModel=()=>workshop(model);
+ let render:ReturnType<typeof workshop>|undefined;
  const note=get('#room-note'),spots=all('[data-object]');
  let project=0,page=0,interest=0;
  const weather=get<HTMLButtonElement>('#weather');
@@ -150,7 +151,7 @@ export function initLandings(){
   details.forEach((detail,j)=>detail.setAttribute('aria-hidden',String(j!==project)));
   get('#project-name').textContent=projects[project].textContent;
   model.setAttribute('aria-label',['Transmission tower','Branching network','Miniature studio','Voxel city'][project]);
-  render(project);
+  render?.(project);
   const stars=get<HTMLCanvasElement>('[data-place="projects"] .traces');
   if(!stars.hidden)trace(stars,3+project)
  }
@@ -200,6 +201,7 @@ export function initLandings(){
  return (id:string)=>{
   get('.landings').hidden=id==='home';
   places.forEach(p=>p.hidden=p.dataset.place!==id);
+  if(id==='projects'&&!render){render=setupModel();render(project)}
   train(id==='now');
  };
 }

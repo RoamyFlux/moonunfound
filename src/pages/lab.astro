@@ -1,0 +1,66 @@
+---
+import '../styles/global.css';
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>MoonCore Playground · moonunfound</title>
+</head>
+<body>
+  <main>
+    <header><a href="/">← moonunfound</a><span>✦　LAB / 01</span></header>
+    <h1>MoonCore <em>Playground</em></h1>
+    <section aria-label="Orbital simulation">
+      <figure>
+        <canvas aria-label="Particle orbits around an eclipse"></canvas>
+        <div class="stats"><span id="fps">— FPS</span><span id="cost">— ms / frame</span></div>
+        <figcaption id="caption"></figcaption>
+      </figure>
+      <aside>
+        <fieldset>
+          <label>Engine<select id="engine"><option>TypeScript</option><option>Rust</option><option>Blood</option></select></label>
+          <label>Particles<select id="count">{[1000,10000,100000].map(n=><option value={n}>{n.toLocaleString('en-US')}</option>)}</select></label>
+          {['Gravity','Orbit torque','Speed'].map((label,i)=>
+            <label>{label}<output for={'r'+i}></output>
+              <input id={'r'+i} type="range" min={[0,-.05,.1][i]} max={[1,.05,2][i]} step={[.01,.001,.1][i]} value={[.32,0,1][i]}/>
+            </label>)}
+          <div><button id="toggle">Play</button><button id="reset">Reset</button></div>
+          <button id="compare">Compare engines　↗</button>
+        </fieldset>
+        <div id="result" role="status">Compare the same orbit at the selected count. Physics only, no drawing.</div>
+      </aside>
+    </section>
+  </main>
+  <script>import '../lab/playground';</script>
+</body>
+</html>
+<style>
+  main{width:min(1100px,91%);margin:0 auto 40px;--ice:#00e5ff;font:13px/1.5 var(--mono)}
+  header,div,label{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  header{padding:24px 0;border-bottom:1px solid var(--line);color:var(--muted)}
+  header span,output,#cost{color:var(--yellow)}
+  a:hover,#fps{color:var(--ice)}
+  h1{font:500 clamp(29px,5.5vw,70px)/1.1 var(--sans);letter-spacing:-.055em;margin:4% 0}
+  em{font-family:var(--serif);font-weight:400;color:#a8f5ff}
+  section{display:grid;grid-template-columns:minmax(0,1fr) 276px;gap:4%;align-items:center}
+  figure{position:relative;margin:0;background:radial-gradient(ellipse,#102c40,#080f20 62%,#060a13);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+  canvas{display:block;width:100%;height:clamp(480px,62vh,690px)}
+  .stats,figcaption{position:absolute;left:18px;right:18px;top:16px;font-size:12px}
+  figcaption{top:auto;bottom:16px;color:#bfccdc}
+  fieldset{border:0;margin:0;padding:0;display:grid;gap:18px;min-width:0}
+  label{flex-wrap:wrap;gap:5px}
+  select,button{background:#0d1625;color:inherit;font:inherit;border:1px solid #344158;border-radius:8px;height:44px;padding:0 12px;cursor:pointer}
+  select{width:55%}
+  input{width:100%;accent-color:var(--ice);margin:0;height:24px;cursor:pointer}
+  button{flex:1}
+  button:hover{border-color:var(--ice)}
+  #compare{background:var(--ice);color:#071120;font-weight:600}
+  #result{display:block;white-space:pre-line;color:var(--muted);font-size:12px;margin-top:17px;min-height:72px}
+  @media(max-width:760px){
+    section{display:block}canvas{height:clamp(270px,42svh,420px)}
+    aside{margin-top:20px}fieldset{gap:12px}header{padding:16px 0}
+    .stats,figcaption{font-size:11px;left:12px;right:12px}
+  }
+</style>

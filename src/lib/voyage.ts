@@ -199,11 +199,12 @@ export function createVoyage(nodes:HTMLAnchorElement[],map:HTMLElement,onFailure
     if(e.pointerType!=='mouse'||trip||!visible)return;
     aimX=e.clientX/innerWidth-.5;aimY=e.clientY/innerHeight-.5
   },{passive:true});
+  let scale=.5,slow=0,fast=0;
   function align(){
     const w=innerWidth,h=innerHeight;
     if(!w||!h)return;
     camera.aspect=w/h;camera.updateProjectionMatrix();
-    const ratio=Math.min(.5,devicePixelRatio,Math.sqrt(3500000/(w*h)));
+    const ratio=Math.min(scale,devicePixelRatio,Math.sqrt(3500000/(w*h)));
     if(renderer.getPixelRatio()!==ratio)renderer.setPixelRatio(ratio);
     if(canvas.width!==Math.floor(w*ratio)||canvas.height!==Math.floor(h*ratio))renderer.setSize(w,h,false);
     const dawn=document.querySelector('.daybreak')!.getBoundingClientRect();
@@ -247,7 +248,17 @@ export function createVoyage(nodes:HTMLAnchorElement[],map:HTMLElement,onFailure
   function render(now:number){
     if(stopped()){sync();return}
     if(!trip&&!dirty&&now-last<40){frame=requestAnimationFrame(render);return}
-    const dt=Math.min(60,now-last)*.001;last=now;
+    const elapsed=now-last;
+    if(!trip&&!dirty&&elapsed<180){
+      slow=elapsed>68?slow+1:0;
+      fast=elapsed<52?fast+1:0;
+      if(slow>=12||fast>=180){
+        const target=slow>=12?.375:.5;
+        slow=fast=0;
+        if(scale!==target){scale=target;dirty=true}
+      }
+    }
+    const dt=Math.min(60,elapsed)*.001;last=now;
     if(dirty&&!trip)align();
     px+=(aimX-px)*.09;py+=(aimY-py)*.09;
     camera.position.set(0,0,0);
