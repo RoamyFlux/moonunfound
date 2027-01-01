@@ -54,7 +54,11 @@
   // Paint the dense dust once. Only the composited layer moves with the pointer.
   const dust = document.querySelector<HTMLCanvasElement>('#dust')!;
   const ctx = dust.getContext('2d')!;
+  let painted = '';
   function paint() {
+    const size = [compact.matches, dust.clientWidth, dust.clientHeight, devicePixelRatio].join('/');
+    if (painted === size) return;
+    painted = size;
     if (compact.matches) return mobileSky(dust);
     const ratio = Math.min(devicePixelRatio, 2, Math.sqrt(3500000 / Math.max(1,dust.clientWidth*dust.clientHeight)));
     const w = dust.clientWidth, h = dust.clientHeight;
@@ -128,7 +132,16 @@
   eco.onclick=()=>{saving=!saving;save()};
   motion.addEventListener('change',()=>{allowMotion=false;save()});
   sync();
+  // Coalesce mouse events and never move the sky behind a full-screen dialog.
+  let driftFrame=0, x=0, y=0;
+  function drift(){
+    driftFrame=0;
+    if(compact.matches||pause||document.hidden||document.querySelector('dialog[open]'))return;
+    dust.style.transform='translate('+(x/innerWidth-.5)*-20+'px,'+(y/innerHeight-.5)*-16+'px)';
+  }
   window.addEventListener('pointermove',e=>{
-    if(!compact.matches && !pause && e.pointerType==='mouse') dust.style.transform='translate('+(e.clientX/innerWidth-.5)*-20+'px,'+(e.clientY/innerHeight-.5)*-16+'px)';
+    if(compact.matches||pause||e.pointerType!=='mouse')return;
+    x=e.clientX;y=e.clientY;
+    if(!driftFrame)driftFrame=requestAnimationFrame(drift);
   });
 </script>

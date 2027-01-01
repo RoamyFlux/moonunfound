@@ -51,6 +51,9 @@ export function initOrigin(nodes:HTMLAnchorElement[]){
       angle:rand()*tau,dist:Math.sqrt(rand()),speed:rand(),phase:rand()*tau,
       color:[cyan,gold,'#9ba5ff','#fff9ef','#b5e3ff'][i%5]
     }));
+    // The spiral density and the direction of each fragment never change.
+    const density=stars.map(p=>(.5+.5*Math.cos(p.angle*3))*(1-ease((p.dist-.6)/.4)));
+    const fragments=stars.slice(0,96).map(p=>({dx:Math.cos(p.angle),dy:Math.sin(p.angle)}));
     let elapsed=0,last=0;
     const end=order.length*formationSeconds+1.6;
     function draw(now:number){
@@ -77,26 +80,33 @@ export function initOrigin(nodes:HTMLAnchorElement[]){
       phase('amber',ease((t-2.73)/.78));
       phase('name',Math.floor(ease((t-3.2)/1.18)*12)/12);
       c.globalAlpha=1;c.fillStyle='#000';c.fillRect(0,0,w,h);
+      let ink='#000';
       function glow(a:number,b:number,r:number,color:string,opacity:number){
+        if(opacity<=0||a+r<=0||b+r<=0||a-r>=w||b-r>=h)return;
+        ink='';
         const light=c.createRadialGradient(a,b,0,a,b,r);
         light.addColorStop(0,color);light.addColorStop(1,'transparent');
         c.globalAlpha=clamp(opacity);c.fillStyle=light;c.fillRect(a-r,b-r,r*2,r*2);
       }
       function dot(a:number,b:number,size:number,color:string,opacity:number){
-        c.fillStyle=color;c.globalAlpha=clamp(opacity);
-        c.fillRect(Math.round(a-size/2),Math.round(b-size/2),size,size);
+        if(opacity<=0)return;
+        const left=Math.round(a-size/2),top=Math.round(b-size/2);
+        if(left>=w||top>=h||left+size<=0||top+size<=0)return;
+        if(ink!==color){ink=color;c.fillStyle=color}
+        c.globalAlpha=clamp(opacity);
+        c.fillRect(left,top,size,size);
       }
       // Two tilted shells cross in perspective, then cool into a belt of debris.
       function shell(time:number,tilt:number,color:string){
         if(time<0||time>3.2)return;
         const r=far*(1-Math.exp(-time*1.38));
-        const cos=Math.cos(tilt),sin=Math.sin(tilt);
+        const cos=Math.cos(tilt),sin=Math.sin(tilt),alpha=1-ease(time/3.2);
         for(let j=0;j<860;j++){
           const p=stars[j],a=j*tau/860+time*.18;
           const radius=r*(1+.027*Math.sin(a*5+time*2)+p.speed*time*.055);
           const depth=1/(1+.32*Math.sin(a));
           const u=Math.cos(a)*radius*depth,v=Math.sin(a)*radius*.34*depth;
-          dot(x+cos*u-sin*v,y+sin*u+cos*v,depth>1.2?2:1,color,(1-ease(time/3.2))*(.24+.5*p.speed));
+          dot(x+cos*u-sin*v,y+sin*u+cos*v,depth>1.2?2:1,color,alpha*(.24+.5*p.speed));
         }
       }
       if(t<0){
@@ -125,9 +135,9 @@ export function initOrigin(nodes:HTMLAnchorElement[]){
           const radius=s*(.18+.63*p.dist)*(1-Math.exp(-t*(2+p.speed)));
           const u=radius*Math.cos(angle),v=radius*.33*Math.sin(angle)+(p.speed-.5)*s*.115;
           const a=x+u*.94+v*.34,b=y-u*.34+v*.94;
-          const density=(.5+.5*Math.cos(p.angle*3))*(1-ease((p.dist-.6)/.4));
-          if(i%24===0)glow(a,b,s*.17,i%48?cyan:'#946aff',.085*density*spread);
-          dot(a,b,1,i%9?'#94caff':gold,density*.68*spread);
+
+          if(i%24===0)glow(a,b,s*.17,i%48?cyan:'#946aff',.085*density[i]*spread);
+          dot(a,b,1,i%9?'#94caff':gold,density[i]*.68*spread);
         }
         for(const p of stars){
           const a=p.angle+.16*spread+p.speed*t*.003;
@@ -145,18 +155,20 @@ export function initOrigin(nodes:HTMLAnchorElement[]){
           const p=stars[j],age=Math.max(0,t-.28*p.speed);
           const r=far*age*(.55+1.65*p.dist);
           if(!age||r>far*1.3)continue;
+          const {dx,dy}=fragments[j],fade=1-ease(age/1.85);
           for(let k=0;k<13;k++){
             const d=r*(1-.018*k);
-            dot(x+d*Math.cos(p.angle),y+d*Math.sin(p.angle),k<2?2:1,p.color,(1-k/13)*(1-ease(age/1.85)));
+            dot(x+d*dx,y+d*dy,k<2?2:1,p.color,(1-k/13)*fade);
           }
         }
         c.globalCompositeOperation='source-over';
         if(t<1.7){
+          const r=far*(1-Math.exp(-t*1.42)),fade=1-ease(t/1.7);
           for(let j=0;j<720;j++){
-            const a=j*tau/720,r=far*(1-Math.exp(-t*1.42));
-            dot(x+r*Math.cos(a),y+r*Math.sin(a),2,cyan,1-ease(t/1.7));
+            const a=j*tau/720;
+            dot(x+r*Math.cos(a),y+r*Math.sin(a),2,cyan,fade);
           }
-          c.globalAlpha=pulse;c.fillStyle='#fff8dc';
+          c.globalAlpha=pulse;ink='#fff8dc';c.fillStyle=ink;
           c.fillRect(0,Math.round(y),w,2);c.fillRect(Math.round(x),y-s*.3,2,s*.6);
         }
         for(const [index,id] of order.entries()){

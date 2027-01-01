@@ -171,6 +171,14 @@ export function japan(ink:HTMLCanvasElement){
   frame.drawImage(source.canvas,-start,0);
   if(start+W>width)frame.drawImage(source.canvas,width-start,0);
  }
+ // Consecutive pixels at the same height form a single horizontal stroke.
+ const wires:{start:number,width:number,sag:number}[]=[];
+ for(let j=0;j<216;j++){
+  const sag=Math.round(10*Math.sin(Math.PI*j/216));
+  const previous=wires[wires.length-1];
+  if(previous?.sag===sag)previous.width++;
+  else wires.push({start:j,width:1,sag});
+ }
  return (distance:number)=>{
   pen=frame;
   const d=distance%1;
@@ -179,8 +187,9 @@ export function japan(ink:HTMLCanvasElement){
   strip(clouds,d);
   strip(ridge,d);
   strip(town,d);
+  const townOffset=Math.round(d*town.canvas.width);
   for(const light of windows){
-   const x=light.x-Math.round(d*town.canvas.width);
+   const x=light.x-townOffset;
    if(x<0||x>W||light.y>154)continue;
    const glow=Math.sin(tau*d*light.period+light.x+light.y);
    if(glow>.12)box(x,light.y,4,3,glow>.44?gold:'#aa8182');
@@ -215,9 +224,12 @@ export function japan(ink:HTMLCanvasElement){
   for(let x=-offset;x<W+216;x+=216){
    box(x,18,4,189,night);box(x-9,24,22,2,night);
    box(x-6,21,2,4,night);box(x+8,21,2,4,night);
-   for(let j=0;j<216;j++){
-    const sag=Math.round(10*Math.sin(Math.PI*j/216));
-    box(x+j,22+sag,1,1,'#111830');box(x+j,29+sag,1,1,'#101934a6');
+   for(const {start,width,sag} of wires){
+    const left=x+start;
+    if(left>=W)break;
+    if(left+width<=0)continue;
+    box(left,22+sag,width,1,'#111830');
+    box(left,29+sag,width,1,'#101934a6');
    }
   }
   box(0,198,W,26,night);box(0,198,W,2,'#64728c');box(0,208,W,1,'#273854');

@@ -6,6 +6,7 @@ export function railway(canvas:HTMLCanvasElement){
  const slider=document.querySelector<HTMLInputElement>('#track')!;
  let distance=0,active=false,run=true,frame=0,last=0;
  const random=(i:number)=>Math.abs(Math.sin(i*7397.4)*871.42)%1;
+ let drops:{x:number,y:number}[]|undefined;
  let loading=false;
  let panorama:ReturnType<typeof japan>|undefined;
  c.imageSmoothingEnabled=false;
@@ -31,9 +32,10 @@ export function railway(canvas:HTMLCanvasElement){
    block(x,54,322,21,'#f0faee0e');block(x+7,60,307,6,'#e3fffc22');
    block(x,78,322,2,'#f5ffff20');
   }
-  if(wet)for(let i=1;i<200;i++){
-   const y=(random(i)*580+distance*580*(1+i%4))%580;
-   const x=random(i+311)*960-y*.13;
+  if(wet&&!drops)drops=Array.from({length:200},(_,i)=>({x:random(i+311)*960,y:random(i)*580}));
+  if(wet&&drops)for(let i=1;i<200;i++){
+   const y=(drops[i].y+distance*580*(1+i%4))%580;
+   const x=drops[i].x-y*.13;
    const r=1+i%3;
    block(x,y,r,2*r,'#080f2888');block(x,y+r,r,1,'#c8faff9c');
    if(i%4===0)for(let t=1;t<11;t++)block(x+t*.4,y-3*t,1,4,'#c8eaff22');
@@ -67,9 +69,11 @@ export function railway(canvas:HTMLCanvasElement){
  rain.onclick=()=>{wet=!wet;rain.setAttribute('aria-pressed',String(wet));interior()};
  const still=()=>document.body.classList.contains('paused');
  function loop(t:number){
-  if(t-last>=(car.open?50:40)){
+  if(t-last+0.5>=(car.open?50:40)){
    distance=(distance+Math.min(80,t-last)/42000)%1;last=t;
-   slider.value=String(Math.round(distance*1000));draw();if(car.open)interior()
+   const value=Math.round(distance*1000);
+   if(slider.valueAsNumber!==value)slider.valueAsNumber=value;
+   draw();if(car.open)interior()
   }
   frame=requestAnimationFrame(loop)
  }
@@ -86,6 +90,7 @@ export function railway(canvas:HTMLCanvasElement){
    return;
   }
   pause.hidden=still();pause.textContent=rolling?'Pause':'Resume';
+  if(!car.open&&!inView)return;
   draw();if(car.open)interior();last=performance.now();
   if((car.open?rolling:run)&&!still()&&!document.hidden&&(inView||car.open)&&!document.querySelector("dialog[open]:not(#carriage)"))frame=requestAnimationFrame(loop)
  }

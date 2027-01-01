@@ -8,11 +8,11 @@ export function initDesk(toggle:(action:string)=>void) {
    ctx.drawImage(studio,83,0,136,99,0,0,136,99);
    const ink=document.querySelector<HTMLCanvasElement>('.studio .handwritten-sky')!;
    if(!ink.hidden)ctx.drawImage(ink,11,16,43,26);
-   get('bay-clock').textContent=new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+
    const wet=document.body.classList.contains('raining');
    weather.textContent=wet?'Clear skies':'Bring rain';
  }
- weather.onclick=()=>{toggle('rain');windowView()};
+ weather.onclick=()=>toggle('rain');
  const command=get<HTMLInputElement>('command'),screen=get('screen');
  const commands=new Map([
    ['help','Try whoami, projects, pixel, sky or clear.'],
@@ -53,7 +53,18 @@ export function initDesk(toggle:(action:string)=>void) {
  };
  const titles:Record<string,string>={terminal:'Roamy’s terminal',sketchbook:'Sketchbook',bay:'Window seat',brew:'Coffee break'};
  let timer=0;
- desk.onclose=()=>clearInterval(timer);
+ // The studio is static under a modal. Refresh its crop only when the view changes.
+ const bay=get('bay');
+ const refresh=()=>{
+   clearTimeout(timer);
+   if(!desk.open||bay.hidden||document.hidden)return;
+   windowView();
+   get('bay-clock').textContent=new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+   timer=window.setTimeout(refresh,60000-Date.now()%60000);
+ };
+ desk.onclose=()=>clearTimeout(timer);
+ document.addEventListener('visibilitychange',refresh);
+ new MutationObserver(refresh).observe(document.body,{attributes:true,attributeFilter:['data-phase','class']});
  function open(id:string){
    desk.querySelectorAll('section').forEach(section=>section.hidden=section.id!==id);
    get('desk-title').textContent=titles[id];
@@ -61,7 +72,7 @@ export function initDesk(toggle:(action:string)=>void) {
    if(id==='terminal'){if(!screen.textContent)terminal('help');command.focus()}
    if(id==='sketchbook')flip(0);
    if(id==='brew')brew();
-   if(id==='bay'){windowView();timer=window.setInterval(windowView,180)}
+   if(id==='bay')refresh()
  }
  document.querySelectorAll<HTMLButtonElement>('[data-desk]').forEach(b=>b.onclick=()=>open(b.dataset.desk!));
  return open;

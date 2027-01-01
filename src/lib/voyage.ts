@@ -175,7 +175,7 @@ export function createVoyage(nodes:HTMLAnchorElement[],map:HTMLElement,onFailure
       group.add(rings);
     }
     scene.add(group);
-    return {group,planet,sunDir,dot:node.querySelector<HTMLElement>('.orbit-dot')!,z:[96,56,29,73,132,44][i],x:0,y:0,unit:0,node};
+    return {group,planet,sunDir,dot:node.querySelector<HTMLElement>('.orbit-dot')!,z:[96,56,29,73,132,44][i],x:0,y:0,unit:0,tx:NaN,ty:NaN,node};
   });
   // Separate layers of near and distant dust establish the scale of each approach.
   let seed=490;
@@ -210,7 +210,7 @@ export function createVoyage(nodes:HTMLAnchorElement[],map:HTMLElement,onFailure
     const dawn=document.querySelector('.daybreak')!.getBoundingClientRect();
     const sourceX=dawn.left+dawn.width/2,sourceY=dawn.top+dawn.height/2;
     const unit=2*Math.tan(camera.fov*Math.PI/360)/h;
-    for(const b of bodies)b.node.style.translate='';
+    for(const b of bodies){b.node.style.translate='';b.tx=b.ty=NaN}
     for(const b of bodies){
       const {dot,group,z}=b;
       const r=dot.getBoundingClientRect();
@@ -236,7 +236,7 @@ export function createVoyage(nodes:HTMLAnchorElement[],map:HTMLElement,onFailure
     if(stopped()&&trip)restore();
     const bounds=map.getBoundingClientRect();
     visible=!!trip||(!stopped()&&bounds.width>0&&bounds.bottom>0&&bounds.top<innerHeight&&!document.querySelector('#story[open]'));
-    if(!visible)for(const b of bodies)b.node.style.translate='';
+    if(!visible)for(const b of bodies){b.node.style.translate='';b.tx=b.ty=NaN}
     canvas.hidden=!visible;
     if(failed)onFailure('3D rendering stopped. Using the 2D map.');
     if(document.body.classList.contains('render-planets')!==visible)document.body.classList.toggle('render-planets',visible);
@@ -260,7 +260,9 @@ export function createVoyage(nodes:HTMLAnchorElement[],map:HTMLElement,onFailure
     }
     const dt=Math.min(60,elapsed)*.001;last=now;
     if(dirty&&!trip)align();
-    px+=(aimX-px)*.09;py+=(aimY-py)*.09;
+    // Preserve the same response time when display refresh rates differ.
+    const follow=1-Math.pow(.91,dt/.05);
+    px+=(aimX-px)*follow;py+=(aimY-py)*follow;
     camera.position.set(0,0,0);
     dust.visible=!!trip;
     const rush='rush' in document.body.dataset;
@@ -270,7 +272,11 @@ export function createVoyage(nodes:HTMLAnchorElement[],map:HTMLElement,onFailure
         const strength=720/b.z;
         const dx=(dream?Math.sin(now*.00022+i)*1.3:-px)*strength;
         const dy=(dream?Math.cos(now*.00018+i): -py)*strength;
-        b.node.style.translate=dx.toFixed(2)+'px '+dy.toFixed(2)+'px';
+        const tx=Math.round(dx*100),ty=Math.round(dy*100);
+        if(tx!==b.tx||ty!==b.ty){
+          b.tx=tx;b.ty=ty;
+          b.node.style.translate=tx/100+'px '+ty/100+'px';
+        }
         b.group.position.set((b.x+dx)*b.unit,-(b.y+dy)*b.unit,-b.z)
       }
       b.planet.rotation.y+=dt*(rush?8:1)*(i===hover ? .24 : .042+i*.006);
