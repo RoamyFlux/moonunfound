@@ -1,6 +1,6 @@
 import {
   WebGLRenderer, Scene, PerspectiveCamera, SphereGeometry, Mesh, ShaderMaterial,
-  Group, RingGeometry, DoubleSide, BufferGeometry, Float32BufferAttribute, Points,
+  Group, RingGeometry, BackSide, DoubleSide, BufferGeometry, Float32BufferAttribute, Points,
   PointsMaterial, Color, Vector3, AdditiveBlending
 } from 'three';
 
@@ -17,7 +17,7 @@ void main(){
 // Positions, normals and light rays are in view space, in units of one planet radius.
 // The same annuli cut gaps in both the ring geometry and its projected shadow.
 const lighting = `
-uniform vec3 sunDir, ringAxis;
+uniform vec3 sunDir, ringAxis, air;
 uniform float worldId;
 uniform vec3 inks[6];
 float annulus(float r,float a,float b,float w){
@@ -109,18 +109,45 @@ void main(){
   if(worldId==3.&&abs(p.y+.22*sin(6.*p.x+2.*a))<.028)color+=vec3(.07,.46,.31)*(1.-direct);
   if(worldId==4.&&abs(length(vec2(p.x+.42,p.y-.35))-.24)<.034&&p.z>0.)color+=vec3(.14,.16,.20);
   if(worldId==5.&&abs(-p.y+.19+.12*(a-.5))<.028)color+=vec3(.42,.09,.09)*(1.-direct);
-  // Cool reflected light on the night limb and a narrow golden atmosphere at sunrise.
-  float limb=smoothstep(.43,.97,rim);
-  // A soft violet sky reflection follows the unlit edge of the sphere.
-  float moonlight=smoothstep(.25,.92,rim)*(1.-direct);
-  color+=mix(vec3(.10,.065,.24),vec3(.055,.27,.32),bounce)*moonlight;
-  color+=vec3(.052,.024,.066)*twilight*(1.-shadow);
-  color+=vec3(1.,.68,.33)*limb*smoothstep(-.22,.69,sun)*(1.-.78*shadow);
+  // Scattering is strongest at grazing angles. Keep the terrain in discrete ink steps.
+  float limb=smoothstep(.28,.96,rim);
+  float litEdge=smoothstep(-.24,.68,sun)*(1.-.82*shadow);
+  vec3 dusk=mix(vec3(.16,.062,.39),air,.24+.48*bounce);
+  vec3 sunrise=mix(air,vec3(1.,.72,.36),.69);
+  color+=dusk*(.38*limb+.08*twilight)*(1.-direct);
+  color+=sunrise*limb*litEdge*.91;
+  color+=air*smoothstep(.67,.96,rim)*.36;
+  color+=vec3(.11,.043,.082)*twilight*(1.-shadow)*(.38+a);
+  // Magnetic curtains follow the terrain as the planet turns. Reuse both noise fields.
+  if(worldId==0.||worldId==3.||worldId==5.){
+    float latitude=abs(p.y+.13*(a-.5)+.036*(b-.5));
+    float arc=latitude-.61;
+    float width=max(.014,fwidth(latitude));
+    float crest=1.-smoothstep(.0,width*1.5,abs(arc));
+    float veil=smoothstep(-width,width,arc)*(1.-smoothstep(.0,.18,arc));
+    float aurora=(.54*crest+.34*veil)*smoothstep(.23,.68,b)*(1.-direct);
+    color+=mix(air,vec3(.37,.12,.91),smoothstep(.0,.14,arc))*aurora;
+  }
   if(worldId==0.||worldId==3.){
     float glint=pow(max(0.,dot(n,normalize(sunDir+view))),48.);
     color+=vec3(1.,.87,.58)*floor(glint*4.)*.135*(1.-smoothstep(.34,.55,albedo));
   }
   gl_FragColor=vec4(color,1.);
+  #include <colorspace_fragment>
+}`;
+// The opaque globe occludes the rear shell. Its outer fringe needs no bloom pass.
+const airShader = `
+varying vec3 norm, eye;
+uniform vec3 sunDir, air;
+void main(){
+  vec3 view=normalize(eye), n=normalize(norm);
+  float facing=dot(n,view);
+  // Radius of this ray at its closest point to the centre, in planet radii.
+  float altitude=1.16*sqrt(max(0.,1.-facing*facing))-1.;
+  float light=smoothstep(-.55,.8,dot(n-view*facing,sunDir));
+  float falloff=exp2(-max(0.,altitude)*34.)*(1.-smoothstep(.09,.16,altitude));
+  vec3 sky=mix(air,vec3(1.,.72,.46),light*.42);
+  gl_FragColor=vec4(sky,falloff*(.29+.48*light));
   #include <colorspace_fragment>
 }`;
 const smooth=(t:number)=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
@@ -141,15 +168,22 @@ export function createVoyage(nodes:HTMLAnchorElement[],map:HTMLElement,onFailure
   const sphere=new SphereGeometry(1,64,40);
   const bodies=nodes.map((node,i)=>{
     const group=new Group();
-    const ramp=node.querySelector('canvas')!.dataset.inks!;
-    const inks={value:ramp.split(' ').map(hex=>new Color(hex))};
+    const {inks:ramp,air}=node.querySelector('canvas')!.dataset;
+    const inks={value:ramp!.split(' ').map(hex=>new Color(hex))};
     const tilt=[-.23,.22,.31,-.34,.13,-.51][i];
     const inclination=i===5?-1.39:-1.245;
     const sunDir=new Vector3();
     const ringAxis=new Vector3(Math.sin(tilt)*Math.sin(inclination),-Math.cos(tilt)*Math.sin(inclination),Math.cos(inclination));
-    const uniforms={inks,seed:{value:4.31*i+11},worldId:{value:i},sunDir:{value:sunDir},ringAxis:{value:ringAxis}};
+    const uniforms={inks,air:{value:new Color(air!)},seed:{value:4.31*i+11},worldId:{value:i},sunDir:{value:sunDir},ringAxis:{value:ringAxis}};
     const planet=new Mesh(sphere,new ShaderMaterial({vertexShader,fragmentShader,uniforms}));
     group.add(planet);
+    const halo=new Mesh(sphere,new ShaderMaterial({
+      uniforms,vertexShader,fragmentShader:airShader,side:BackSide,
+      transparent:true,depthWrite:false
+    }));
+    halo.scale.setScalar(1.16);
+    halo.renderOrder=-1;
+    group.add(halo);
     group.rotation.z=tilt;
     if(i===2||i===5){
       const rings=new Mesh(new RingGeometry(1.16,1.79,140),new ShaderMaterial({
@@ -167,7 +201,14 @@ export function createVoyage(nodes:HTMLAnchorElement[],map:HTMLElement,onFailure
           float separation=length(pos-sunDir*min(along,0.));
           float exposure=smoothstep(.94,1.05,separation);
           vec3 lit=inks[ink]*vec3(1.1,1.,.9)*(.65+.53*abs(dot(ringAxis,sunDir)));
-          gl_FragColor=vec4(mix(inks[1]*.65,lit,exposure),1.);
+          // Thin strata catch light near the ansae, fading into the planet shadow.
+          float edge=pow(min(1.,abs(point.x)/r),8.);
+          float grain=.5+.5*cos(154.*r);
+          float detail=1.-smoothstep(.012,.048,fwidth(r));
+          lit*=1.-.22*grain*detail;
+          lit+=air*(.08+.38*edge)*(.55+.45*grain*detail);
+          vec3 shadow=mix(inks[1]*.65,air,.115);
+          gl_FragColor=vec4(mix(shadow,lit,exposure),1.);
           #include <colorspace_fragment>
         }`
       }));

@@ -1,3 +1,5 @@
+import { airColors } from './atmosphere.ts';
+
 // Deterministic value noise for the nebula.
 const table = new Float32Array(65536);
 let seed = 7229;
@@ -71,7 +73,9 @@ export function planets(){
   const scale=1/Math.hypot(1,.56),lx=Math.cos(angle)*scale,ly=Math.sin(angle)*scale,lz=.56*scale;
   const c=canvas.getContext('2d')!,palette=inks[i],gas=i===2||i===5;
   // Share the hand-picked ink ramps with the WebGL material.
-  if(canvas.dataset)canvas.dataset.inks=palette.join(' ');
+  const air=airColors[i];
+  canvas.dataset.inks=palette.join(' ');
+  canvas.dataset.air=air;
   const n=gas?112:72,half=n/2;
   canvas.width=n*2;canvas.height=n;
   const tilt=[-.23,.22,.31,-.34,.13,-.51][i],cs=Math.cos(tilt),sn=Math.sin(tilt);
@@ -89,12 +93,15 @@ export function planets(){
    const x=(k+.5-n)/half,y=(j+.5-half)/half;
    const u=x*cs-y*sn,v=y*cs+x*sn,r=Math.hypot(u,v/open);
    const d=x*x+y*y;
-   let shade=-1,temperature=1;
+   let shade=-1,temperature=1,glow=0;
    if(gas&&inBand(r)&&(d>1||v>0)){
     shade=r<1.2?2:r<1.29?3:r<1.43?4:r<1.49?5:r<1.52?3:r<1.7?4:3;
     const along=x*lx+y*ly+v*rise/open*lz;
     if(along<0&&r*r-along*along<1){shade=1;temperature=0}
-    else temperature=2;
+    else {
+     temperature=2;
+     if(Math.abs(u)>.87*r)glow=.26;
+    }
    }else if(d<1){
     const z=Math.sqrt(1-d),sun=x*lx+y*ly+z*lz;
     const tPlane=Math.abs(slope)>.012?(v*rise-z*open)/slope:-1;
@@ -139,11 +146,35 @@ export function planets(){
     if(i===4 && Math.abs(Math.hypot(u+.42,v+.35)-.24)<.034)shade++;
     if(i===5 && Math.abs(v+.19+.12*(a-.5))<.028)shade=Math.max(3,shade);
     if((i===0||i===3)&&albedo<.4&&sun+z>Math.sqrt(2+2*lz)*.97)shade+=2;
+    if(i===0||i===3||i===5){
+     const arc=Math.abs(v-.13*(a-.5)-.036*(b-.5))-.61;
+     if(arc>-.034&&arc<.18){
+      const strength=Math.max(0,Math.min(1,(b-.23)/.45));
+      glow=(1-t)*strength*(arc<.033?.82:.46*(1-arc/.18));
+     }
+    }
+    if(z<.48)glow=Math.max(glow,(1-z/.48)*(sun>0?.35:.76));
     if(z<.24)shade=shadow?2:sun>.12?5:bounce>.5?2:1;
     else if(z<.41&&sun>.38&&!shadow)shade++;
    }
-   if(shade>=0){c.fillStyle=ramps[Math.min(5,shade)][temperature];c.fillRect(k,j,1,1)}
+   if(shade<0)continue;
+   c.fillStyle=ramps[Math.min(5,shade)][temperature];c.fillRect(k,j,1,1);
+   if(glow>.045){
+    c.fillStyle=air;c.globalAlpha=glow;c.fillRect(k,j,1,1);c.globalAlpha=1;
+   }
   }
+  // The mobile halo is baked into the sprite once per lighting direction.
+  // Use the available horizontal margin and taper towards the cropped poles.
+  c.save();
+  c.globalCompositeOperation='destination-over';
+  const halo=c.createRadialGradient(n,half,half*.97,n,half,half*1.16);
+  halo.addColorStop(0,air+'a0');halo.addColorStop(.4,air+'40');halo.addColorStop(1,air+'00');
+  c.fillStyle=halo;
+  for(let row=0;row<n;row++){
+   c.globalAlpha=Math.min(1,Math.min(row,n-1-row)/(half*.17));
+   c.fillRect(0,row,2*n,1);
+  }
+  c.restore();
   canvas.classList.add('painted')
  }
  sprites.forEach((canvas,i)=>paint(canvas,i,2.18));
